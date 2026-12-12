@@ -28,11 +28,13 @@ Needs a **plugin rebuild**. Owner's items, then ours:
 - Fixed on the way: the BASICS EXTRA pack did not link since `80ab044` (`LightInfo.cpp` compiled twice); `make_pack.py` now skips a Rack file the plugin's stage has already.
 - Item 2 (room for more series) done and tested on the PC: the Modules page's Series / Type tabs with Prev / Next (`md_ftab`, `md_fname5`.. appended), the picker's series chips in runs from eight series up
   (both composers; `core/tests/many_series.py` makes a ten-series store for `compose_check.sh` and `modules_page_test ... series`). On the Live III (2026-12-12) the tabs, both filters together and the dots work with four series; the picker with four is unchanged by design and was not opened there. **Still to do:** new site screenshots of the Modules page.
-- Item 6 (contributor test) done and tested on the PC, **not yet on a device**: a pack that does not load has its own "Pack not loaded" row with the reason (`cm::Packs::refused`; `modules_page_test ... refused`, and a
+- Item 6 (contributor test) done, tested on the PC and seen on the Live III by the owner (2026-12-12): a pack that does not load has its own "Pack not loaded" row with the reason (`cm::Packs::refused`; `modules_page_test ... refused`, and a
   library refused whole is now closed so a download over it takes without a restart); filters that match nothing say so; Q-Link numbers on light cards (`draw.print_mask`); the page's module pictures carry
   their knobs, faders and switches; a pack's `slider_cap` hook; `preview_cards.py` draws `card_art`; guide sections on polyphony, own panels and own repo (its registry recipe was run with the 200 SERIES repo).
   The screen stamp changed again, so CI must rebuild the community packs at release. The 200 SERIES can drop its Q-Link workaround (`card_art` in its `tools/pack.py`) once that release is out.
-- Not started: item 1. Nothing is released.
+- Item 1 (1.0.0) prepared (2026-12-12): plugin.json, READMEs, website text, `release.sh` (no "beta"; it now makes the catalog's `-mpc-sdk.zip` too), `docs/RELEASE_NOTES_1.0.0.md`. **Nothing is released.**
+- **To release, in order** (each outward step needs the owner's OK): new screenshots for the site (Actions menu, Modules page; needs the device); merge `release-1.0` into `master` and push; tag `v1.0.0` and publish the GitHub release
+  with both zips and `SHA256SUMS`; let CI rebuild the community packs; then `docs/site/publish.sh` (its download link 404s until the release exists); after a device check, add 1.0.0 to `tested.json`.
 - A change of ABI stamp makes downloaded packs (BASICS EXTRA, 200 SERIES) unusable until rebuilt: for a device test build them with `core/tools/build_registry.py` and lay their `folder/` over the plugin's.
 
 Done 2026-12-12: the 200 SERIES, first community pack, merged and live; merging a registry change publishes it (`.github/workflows/publish.yml`, `docs/PACKS.md`).

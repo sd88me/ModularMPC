@@ -3,7 +3,7 @@
 One rack that takes the modules of every pack. The plugin itself holds BASICS (6) and the keyboard modules (MIDI-CV, CV EXP); **SYS-100M (19 more) and the 900 Series (16)
 are module packs** in its `Packs/` folder that ship with it, and the Modules page **downloads** further packs (BASICS EXTRA: LFO, mixer and noise). A pack is a library of real modules built
 against the plugin's headers, so it costs nothing extra; how they are built, checked and published is in [`../sdk/docs/PACKS.md`](../sdk/docs/PACKS.md) (design and results:
-[`../docs/PACKS.md`](../docs/PACKS.md)). **State: beta 0.9.0, tested on an MPC Live III.** The release zip is made by `./release.sh <version>` (after `./build.sh test`).
+[`../docs/PACKS.md`](../docs/PACKS.md)). **State: 1.0.0, tested on an MPC Live III.** The release zip is made by `./release.sh <version>` (after `./build.sh test`).
 
 - **Rack:** as the series' own ([SYS-100M's manual](../sys-100m/README.md) for patching, scrolling, Q-Links and presets), in the
   combined profile: 64 module places, and cards of 3 units and more start on whole-unit columns (a free half column goes before

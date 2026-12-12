@@ -218,9 +218,9 @@ def home(mods):
     stat = lambda c, big, small: '<div style="--c:%s"><b>%s</b><span>%s</span></div>' % (c, big, small)
     body = ('<script>document.documentElement.className="js"</script>'
             '<section class="hero"><h1>A community modular synth ecosystem, built from the ground up for MPC</h1>'
-            '<p class="lead">Patch cables, move around the rack, play it from the Q-Links, save presets and manage your modules. Module downloads are coming.</p>'
-            '<div class="cta"><a class="btn primary" href="https://github.com/open-mpc/modularmpc/releases/tag/v0.9.0-beta.1">Download the beta</a><a class="btn" href="#screen">See it working</a><a class="btn" href="#community">Build a module</a></div>'
-            '<p class="muted" style="margin:16px 0 0;font-size:15px">Beta 0.9.0 for MPC OS 3.10.1 or later. Tested on the MPC Live III.</p></section>'
+            '<p class="lead">Patch cables, move around the rack, play it from the Q-Links, save presets and manage your modules, and download more from inside the plugin.</p>'
+            '<div class="cta"><a class="btn primary" href="https://github.com/open-mpc/modularmpc/releases/tag/v1.0.0">Download</a><a class="btn" href="#screen">See it working</a><a class="btn" href="#community">Build a module</a></div>'
+            '<p class="muted" style="margin:16px 0 0;font-size:15px">Version 1.0.0 for MPC OS 3.10.1 or later. Tested on the MPC Live III.</p></section>'
             + wall
             + '<div class="stats">' + stat("#d31145", n, "modules so far") + stat("#f2c230", k, "series so far") + stat("#4a9be8", "64", "module types at once, for now")
             + stat("#4fc36b", "Open", "SDK for your own modules") + '</div>'
@@ -245,11 +245,11 @@ def home(mods):
             + '<div class="steps">'
             + step("#f2c230", "Write it", "Copy the template. A module is a C++ class for the sound, a card for its face, its Q-Link layout and one line of description.")
             + step("#4a9be8", "Check and hear it", "One command tests it against the rules every module follows. Preview the card, and render its sound to a WAV file.")
-            + step("#4fc36b", "Send it in", "Open a pull request. Maintainers wire it in, try it on hardware, and it ships to everyone in a release.")
+            + step("#4fc36b", "Send it in", "Open a pull request. Once it is read and merged, your pack is built from your source and offered for download.")
             + '</div><div class="pair"><pre class="rise">sdk/tools/new_pack.sh my-pack "MY SERIES" "Your name"\npython3 sdk/tools/modcheck.py my-pack --update-lock\npython3 sdk/tools/preview_cards.py my-pack\npython3 sdk/tools/render_module.py my-pack my.filter out.wav</pre>'
             + '<div class="card meter rise"><b>%d <span class="muted">of 64</span></b><div class="bar"><i style="width:%d%%"></i></div>'
               '<p>The Modules page is the manager inside the plugin. Choose which module types your copy carries, from any series: up to 64 at once for now.</p>'
-              '<p><span class="soon">COMING</span>Download new and community modules from that page.</p></div></div>' % (n, round(n * 100 / 64))
+              '<p>The same page downloads new and community modules.</p></div></div>' % (n, round(n * 100 / 64))
             + '<div class="cta"><a class="btn primary" href="sdk.html">Open the SDK</a><a class="btn" href="modules/">Browse the modules</a></div>'
             + '<p class="muted" style="text-align:center;margin-top:18px">The source, the SDK and the issue list are on <a href="https://github.com/open-mpc/modularmpc">GitHub</a>.</p></div></section>'
             '<script>(function(){var r=document.querySelectorAll(".rise");if(!window.IntersectionObserver){r.forEach(function(e){e.classList.add("in")});return}'

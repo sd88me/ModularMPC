@@ -1,12 +1,12 @@
 #!/bin/sh
-# The beta zip: the ModularMPC plugin folder, the licence and notices, and the install steps.
-#   ./build.sh test && ./release.sh 0.9.0-beta.1       -> ../dist/ModularMPC-<version>.zip (+ SHA256SUMS)
+# The release zips: the ModularMPC plugin folder, the licence and notices, and the install steps.
+#   ./build.sh test && ./release.sh 1.0.0       -> ../dist/ModularMPC-<version>.zip and ...-mpc-sdk.zip (+ SHA256SUMS)
 # ModularMPC ships with BASICS built in and SYS-100M and the 900 Series as packs in its Packs folder (the same packs the Modules page can
 # download: ../dist/packs/ gets their catalog for the site). The series' own plugins (sys-100m, sys-55, basics) are older builds that have not been rebuilt since
 # the shared core changed (tests/stale_check.sh), so they are left out until they are.
 set -e
 cd "$(dirname "$0")"
-VER=${1:?usage: release.sh <version>, for example 0.9.0-beta.1}
+VER=${1:?usage: release.sh <version>, for example 1.0.0}
 SRC="build/stage/pack/build/OpenMPC - VST - ModularMPC"
 [ -d "$SRC" ] || { echo "no build at $SRC: run ./build.sh test first" >&2; exit 1; }
 [ -f "$SRC/VST/modularmpc-arm64.so" ] || { echo "no arm64 build in $SRC/VST" >&2; exit 1; }
@@ -48,18 +48,19 @@ if left:
 PY
 cp ../LICENSE ../NOTICE.md "$W/$NAME/"
 cat > "$W/$NAME/INSTALL.txt" <<T
-ModularMPC $VER (beta)
+ModularMPC $VER
 A modular synthesizer plugin for Akai MPC OS standalone devices.
 
 NEEDS: MPC OS 3.10.1 or later, with Preferences > Enhancements (Beta) > Enable Enhancements and External Plugin Support turned on.
 TESTED ON: MPC Live III. Other models are not tested yet.
 
 INSTALL
-1. Save your MPC project. A beta can misbehave; do not try it on work you have not saved.
+1. Save your MPC project before you install or update.
 2. Put the folder "OpenMPC - VST - ModularMPC" (inside "VST2 Plugins" in this zip) into the "VST2 Plugins" folder of the MPC's own drive,
    the folder MPC OS 3.10.1 scans for plugins. On a Live III that is /nvme/VST2 Plugins. Keep the folder as it is: its name, plugin.json, VST,
    Plugin Skins, Presets and Store belong together.
    It holds BASICS and the keyboard modules in the plugin, and SYS-100M and the 900 Series as packs in its Packs folder.
+   Updating? Copy the new folder over the old one; do not delete the old one first, so your downloaded packs stay.
 3. Restart the MPC.
 4. On a track, choose ModularMPC as the instrument. The first time it opens with a small synth already patched: hold a pad.
 
@@ -74,7 +75,11 @@ LICENCE: AGPL-3.0-only (LICENSE). Third-party code and what is not under the AGP
 T
 (cd "$W" && python3 -m zipfile -c "$NAME.zip" "$NAME")
 mv "$W/$NAME.zip" "$DIST/"
-(cd "$DIST" && sha256sum "$NAME.zip" > SHA256SUMS && cat SHA256SUMS && ls -la "$NAME.zip" | awk '{print $5" bytes"}')
+# the SDK-format zip the OpenMPC catalog converts: the same files, with the plugin folder as the only thing at the top
+mv "$W/$NAME/INSTALL.txt" "$W/$NAME/LICENSE" "$W/$NAME/NOTICE.md" "$W/$NAME/VST2 Plugins/OpenMPC - VST - ModularMPC/"
+(cd "$W/$NAME/VST2 Plugins" && python3 -m zipfile -c "$W/$NAME-mpc-sdk.zip" "OpenMPC - VST - ModularMPC")
+mv "$W/$NAME-mpc-sdk.zip" "$DIST/"
+(cd "$DIST" && sha256sum "$NAME.zip" "$NAME-mpc-sdk.zip" > SHA256SUMS && cat SHA256SUMS && wc -c "$NAME.zip" "$NAME-mpc-sdk.zip")
 
 # the catalog for the site: every pack of this build (the plugin asks for the one of its own build, <abi>-<screen>/catalog.json)
 rm -rf "$DIST/packs"

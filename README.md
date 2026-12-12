@@ -3,8 +3,8 @@
 Modular synthesizer plugins for Akai MPC OS standalone devices. Patch real cables on the touchscreen between 43 modules from three series, in one
 rack, and download more from the Modules page. It is a community project: anyone can write a module with the [SDK](sdk/README.md).
 
-**Status: beta 0.9.0** (the combined plugin). Needs MPC OS 3.10.1 or later; tested on an MPC Live III only.
-[Download the beta](https://github.com/open-mpc/modularmpc/releases/tag/v0.9.0-beta.1) · [Website and manual](https://open-mpc.github.io/ModularMPC/) · [Release notes](docs/RELEASE_NOTES_0.9.0-beta.1.md)
+**Status: 1.0.0** (the combined plugin). Needs MPC OS 3.10.1 or later; tested on an MPC Live III only.
+[Download](https://github.com/open-mpc/modularmpc/releases/tag/v1.0.0) · [Website and manual](https://open-mpc.github.io/ModularMPC/) · [Release notes](docs/RELEASE_NOTES_1.0.0.md)
 
 > Not affiliated with or endorsed by Akai, Roland, VCV or the makers of the original hardware ([`NOTICE.md`](NOTICE.md)).
 
@@ -39,7 +39,7 @@ how to make a module cheap ([`sdk/docs/PERFORMANCE.md`](sdk/docs/PERFORMANCE.md)
 - Done: installing and removing modules on the Modules page (Apply and re-skin), factory presets, the SDK.
 - Done: modules as packs (SYS-100M and the 900 Series ship as packs), downloads from the Modules page, a contribution route built by CI from source ([`packs/registry.json`](packs/registry.json)), bypass and a CPU figure per module,
   a guard against bad values, modules that save their own data.
-- Next: install the current build on a device, publish the catalog and beta 2; see the plan in [`docs/HANDOFF.md`](docs/HANDOFF.md).
+- Next: see the plan in [`docs/HANDOFF.md`](docs/HANDOFF.md).
 
 ## Licence
 
