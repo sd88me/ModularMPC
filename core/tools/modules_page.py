@@ -15,7 +15,8 @@ from compose_skin import B_, image, button, label
 from uikit import lh, font, rr as _rr, tx as _tx, hair as _hair, fin as _fin, dim as _dim, chip_images, row_images, button_images, strip, colour_strip, hexcol
 
 ROWS = 7                       # modules per page
-NFAM = 5                       # family rows (All + up to four)
+NFAM = 9                       # series rows (All + eight a page)
+NFAM0 = 5                      # as many of them have their parameters where the page's first build put them; the rest are appended
 NTYPE = 9                      # type rows (All + the eight types)
 SHOW = ("All", "Installed", "Available", "In rack", "Queued")
 NSHOW = len(SHOW)
@@ -49,18 +50,27 @@ def family_colour(name):
     return FAMILY_COLOURS.get(name, (150, 150, 156))
 
 def parameters():
-    P = [("md_sel", "int", (0, ROWS, 0)), ("md_show", "int", (0, NSHOW - 1, 0)), ("md_fam", "int", (0, NFAM - 1, 0)), ("md_type", "int", (0, NTYPE - 1, 0))]
+    P = [("md_sel", "int", (0, ROWS, 0)), ("md_show", "int", (0, NSHOW - 1, 0)), ("md_fam", "int", (0, NFAM, 0)), ("md_type", "int", (0, NTYPE - 1, 0))]
     P += [("md_b_" + b, "bool", 0) for b in BUTTONS]
     P += [("md_t_" + t, "int", (0, 1023, 0)) for t in TEXTS]
     P += [("md_name%d" % r, "int", (0, 1023, 0)) for r in range(ROWS)]
     P += [("md_meta%d" % r, "int", (0, 1023, 0)) for r in range(ROWS)]
     P += [("md_state%d" % r, "int", (0, STATES - 1, 0)) for r in range(ROWS)]
     P += [("md_tcol%d" % r, "int", (0, len(TYPES), 0)) for r in range(ROWS)]
-    P += [("md_fname%d" % r, "int", (0, 1023, 0)) for r in range(NFAM)]
-    P += [("md_fcnt%d" % r, "int", (0, 1023, 0)) for r in range(NFAM)]
-    P += [("md_fcol%d" % r, "int", (0, 8, 0)) for r in range(NFAM)]
+    P += [("md_fname%d" % r, "int", (0, 1023, 0)) for r in range(NFAM0)]
+    P += [("md_fcnt%d" % r, "int", (0, 1023, 0)) for r in range(NFAM0)]
+    P += [("md_fcol%d" % r, "int", (0, 8, 0)) for r in range(NFAM0)]
     P += [("md_tcnt%d" % r, "int", (0, 1023, 0)) for r in range(NTYPE)]
     P += [("md_bar", "int", (0, BAR_FRAMES - 1, 0)), ("md_thumb", "int", (0, MAXMODS, 0)), ("md_pending", "int", (0, 1, 0))]
+    return P
+
+def late_parameters():
+    """The filter panel's tabs and the series list's pages: added after the table's first build, so at its end (make_skin.full_params)."""
+    P = [("md_ftab", "int", (0, 1, 0)), ("md_b_fprev", "bool", 0), ("md_b_fnext", "bool", 0), ("md_t_fpage", "int", (0, 1023, 0)), ("md_l_fmany", "int", (0, 1, 0)),
+         ("md_fdot0", "int", (0, 1, 0)), ("md_fdot1", "int", (0, 1, 0))]
+    P += [("md_fname%d" % r, "int", (0, 1023, 0)) for r in range(NFAM0, NFAM)]
+    P += [("md_fcnt%d" % r, "int", (0, 1023, 0)) for r in range(NFAM0, NFAM)]
+    P += [("md_fcol%d" % r, "int", (0, 8, 0)) for r in range(NFAM0, NFAM)]
     return P
 
 # ---- the layout of the list's quick filters and the filter panel (shared by the background and the widgets) --------------------------------
@@ -74,15 +84,28 @@ def show_chips():
         x += cw + 4
     return out
 
-FAM_H, TYPE_H = 38, 28
-def fam_rows():
-    y = FILTER[1] + 34
-    return [(FILTER[0] + 10, y + r * FAM_H, FILTER[2] - 20, FAM_H) for r in range(NFAM)]
-def type_y():
-    return fam_rows()[-1][1] + FAM_H + 22
-def type_rows():
-    y = type_y() + 14
-    return [(FILTER[0] + 10, y + r * TYPE_H, FILTER[2] - 20, TYPE_H) for r in range(NTYPE)]
+ROW_H = 44                                     # a row of either filter list
+TABS = ("Series", "Type")
+def tab_chips():
+    return [(FILTER[0] + 10 + i * 110, FILTER[1] + 10, 106, 44) for i in range(len(TABS))]
+def filter_rows(n):
+    y = FILTER[1] + 64
+    return [(FILTER[0] + 10, y + r * ROW_H, FILTER[2] - 20, ROW_H) for r in range(n)]
+FPREV = (FILTER[0] + 10, FILTER[1] + FILTER[3] - 54, 72, 44)
+FNEXT = (FILTER[0] + FILTER[2] - 82, FILTER[1] + FILTER[3] - 54, 72, 44)
+
+def type_list():
+    """The Type tab's words and colour squares (they never change), on a ground of their own, over the series rows' place."""
+    rows = filter_rows(NTYPE)
+    x0, y0, w, h = rows[0][0], rows[0][1], rows[0][2], NTYPE * ROW_H
+    im = Image.new("RGB", (w * SS, h * SS), studio.PANEL)
+    d = ImageDraw.Draw(im)
+    for r, name in enumerate(("All types",) + tuple(t.capitalize() for t in TYPES)):
+        cy = r * ROW_H + ROW_H / 2
+        if r:
+            d.rounded_rectangle((14 * SS, (cy - 5) * SS, 24 * SS, (cy + 5) * SS), 2 * SS, fill=studio.TYPE[name.lower()])
+        _tx(d, 38 if r else 16, cy, name, "Regular", 18, studio.TEXT)
+    return _fin(im.convert("RGBA"), w, h).convert("RGB"), (x0, y0, w, h)
 
 # ---- drawing --------------------------------------------------------------------------------------------------------------------------
 def background(w=1280, h=628):
@@ -94,14 +117,6 @@ def background(w=1280, h=628):
     _hair(d, 32, HEAD_H, 1248)
     for box in (FILTER, LIST, DETAIL):
         _rr(d, (box[0], box[1], box[0] + box[2], box[1] + box[3]), 10, fill=studio.PANEL, line=studio.LINE)
-    x0 = FILTER[0] + 20
-    _tx(d, x0, FILTER[1] + 22, "SERIES", "SemiBold", 14, studio.MUTED)
-    _hair(d, x0, type_y() - 14, FILTER[0] + FILTER[2] - 20)
-    _tx(d, x0, type_y(), "TYPE", "SemiBold", 14, studio.MUTED)
-    for (x, y, rw, rh), name in zip(type_rows(), ("All types",) + tuple(t.capitalize() for t in TYPES)):
-        if name != "All types":
-            d.rounded_rectangle(((x + 14) * SS, (y + rh / 2 - 5) * SS, (x + 24) * SS, (y + rh / 2 + 5) * SS), 2 * SS, fill=studio.TYPE[name.lower()])
-        _tx(d, x + (38 if name != "All types" else 16), y + rh / 2, name, "Regular", 18, studio.TEXT)
     # the detail card's printed labels
     dx = DETAIL[0] + 20
     _hair(d, dx, VAL_Y - 22, DETAIL[0] + DETAIL[2] - 20)
@@ -219,20 +234,37 @@ def tab(P, save, order, card_file, families, ind=None):
         out.append(image("show %s off" % k, save(off, "md_chip_%d_off.png" % n), B_(x, y, w, h)))
         out.append(button("show %d" % n, save(on, "md_chip_%d_on.png" % n), save(Image.new("RGBA", (w, h), (255, 255, 255, 3)), "md_chip_touch.png"),
                           P["md_show"], B_(x, y, w, h), n, NSHOW))
-    # the filter panel: families, then types
+    # the filter panel: two tabs, Series and Type; both filters work together, and a dot on a tab says its filter is on
+    on_tab = [["IndexedEnabling/%d/2/%s" % (i, P["md_ftab"])] for i in range(2)]
+    for i, (x, y, w, h) in enumerate(tab_chips()):
+        on, off = chip_images(w, h, TABS[i])
+        out.append(image("filter tab %d off" % i, save(off, "md_tab_%d_off.png" % i), B_(x, y, w, h)))
+        out.append(button("filter tab %d" % i, save(on, "md_tab_%d_on.png" % i), save(Image.new("RGBA", (w, h), (255, 255, 255, 3)), "md_tab_touch.png"),
+                          P["md_ftab"], B_(x, y, w, h), i, 2))
+        dot = Image.new("RGBA", (64 * SS, 12 * SS), (0, 0, 0, 0))
+        ImageDraw.Draw(dot).ellipse((52 * SS, 2 * SS, 60 * SS, 10 * SS), fill=studio.ACCENT)
+        out.append(image("filter dot %d" % i, save(dot.resize((64, 12), Image.LANCZOS), "md_fdot.png"), B_(x + w - 66, y + 4, 64, 12),
+                         ind=["IndexedEnabling/1/2/" + P["md_fdot%d" % i]]))
     fcol = [c for _, c in families]
     pal8 = fcol + [studio.MUTED] * (8 - len(fcol))
-    for n, (x, y, w, h) in enumerate(fam_rows()):
+    for n, (x, y, w, h) in enumerate(filter_rows(NFAM)):
         on, off = row_images(w, h)
-        out.append(image("family colour %d" % n, save(pip_strip(pal8, 16), "md_fcol.png"), B_(x + 12, y + (h - 16) // 2, 64, 16), P["md_fcol%d" % n], 9))
-        out.append(label(P["md_fname%d" % n], B_(x + 38, y, w - 90, h), lh(20), soft))
-        out.append(label(P["md_fcnt%d" % n], B_(x + w - 56, y, 46, h), lh(17), text2, just="horizontallyRight", weight="Regular"))
+        out.append(image("family colour %d" % n, save(pip_strip(pal8, 16), "md_fcol.png"), B_(x + 12, y + (h - 16) // 2, 64, 16), P["md_fcol%d" % n], 9, ind=on_tab[0]))
+        out.append(label(P["md_fname%d" % n], B_(x + 38, y, w - 90, h), lh(20), soft, ind=on_tab[0]))
+        out.append(label(P["md_fcnt%d" % n], B_(x + w - 56, y, 46, h), lh(17), text2, just="horizontallyRight", weight="Regular", ind=on_tab[0]))
         # (the button goes last, on top: a label bound to a value takes the touch from whatever lies under it)
-        out.append(button("family %d" % n, save(on, "md_frow_on.png"), save(off, "md_frow_off.png"), P["md_fam"], B_(x, y, w, h), n, NFAM))
-    for n, (x, y, w, h) in enumerate(type_rows()):
+        out.append(button("family %d" % n, save(on, "md_frow_on.png"), save(off, "md_frow_off.png"), P["md_fam"], B_(x, y, w, h), n, NFAM + 1, ind=on_tab[0]))
+    many = on_tab[0] + ["IndexedEnabling/1/2/" + P["md_l_fmany"]]      # only a list longer than a page has these
+    for key, box, text in (("fprev", FPREV, "Prev"), ("fnext", FNEXT, "Next")):
+        gp = button_images(box[2], box[3], "ghost", text)
+        out.append(button("md " + key, save(gp[0], "md_%s_on.png" % key), save(gp[1], "md_%s.png" % key), "ResetOnGestureEnd/" + P["md_b_" + key], B_(*box), 1, 1, "Hold", ind=many))
+    out.append(label(P["md_t_fpage"], B_(FPREV[0] + FPREV[2], FPREV[1], FNEXT[0] - FPREV[0] - FPREV[2], FPREV[3]), lh(17), text2, just="horizontallyCentred", weight="Regular", ind=many))
+    types_im, box = type_list()
+    out.append(image("type list", save(types_im, "md_types.png"), B_(*box), ind=on_tab[1]))
+    for n, (x, y, w, h) in enumerate(filter_rows(NTYPE)):
         on, off = row_images(w, h)
-        out.append(label(P["md_tcnt%d" % n], B_(x + w - 56, y, 46, h), lh(17), text2, just="horizontallyRight", weight="Regular"))
-        out.append(button("type %d" % n, save(on, "md_trow_on.png"), save(off, "md_trow_off.png"), P["md_type"], B_(x, y, w, h), n, NTYPE))
+        out.append(label(P["md_tcnt%d" % n], B_(x + w - 56, y, 46, h), lh(17), text2, just="horizontallyRight", weight="Regular", ind=on_tab[1]))
+        out.append(button("type %d" % n, save(on, "md_trow_on.png"), save(off, "md_trow_off.png"), P["md_type"], B_(x, y, w, h), n, NTYPE, ind=on_tab[1]))
     # the list
     lon, loff = row_images(ROW["w"], ROW["h"])
     pal = [studio.TYPE[t] for t in TYPES]

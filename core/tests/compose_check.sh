@@ -25,3 +25,7 @@ P
 run all
 run few sysm100.110 sysm100.140 basics.vco sys55.921
 run one sysm100.110
+# more series than the picker's row holds: its chips come in runs (core/tests/many_series.py)
+cp -r "$STORE" "$W/many" && python3 "$HERE/many_series.py" "$W/many/store.json"
+STORE="$W/many"
+run "ten series"

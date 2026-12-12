@@ -3,7 +3,7 @@
 namespace prm {
 enum Kind { kInt, kChoice, kBool, kFloat, kFrame, kPuck };
 struct Def { const char *id; Kind kind; int count; };
-constexpr int kNum = 3431;
+constexpr int kNum = 3450;
 constexpr Def kDefs[kNum] = {
   {"status", kInt, 1024},
   {"patching", kChoice, 3},
@@ -3014,7 +3014,7 @@ constexpr Def kDefs[kNum] = {
   {"pk_pick", kInt, 66},
   {"md_sel", kInt, 8},
   {"md_show", kInt, 5},
-  {"md_fam", kInt, 5},
+  {"md_fam", kInt, 10},
   {"md_type", kInt, 9},
   {"md_b_prev", kBool, 0},
   {"md_b_next", kBool, 0},
@@ -3436,6 +3436,25 @@ constexpr Def kDefs[kNum] = {
   {"rnd_b_patch", kBool, 0},
   {"rnd_b_module", kBool, 0},
   {"rnd_tune", kBool, 0},
+  {"md_ftab", kInt, 2},
+  {"md_b_fprev", kBool, 0},
+  {"md_b_fnext", kBool, 0},
+  {"md_t_fpage", kInt, 1024},
+  {"md_l_fmany", kInt, 2},
+  {"md_fdot0", kInt, 2},
+  {"md_fdot1", kInt, 2},
+  {"md_fname5", kInt, 1024},
+  {"md_fname6", kInt, 1024},
+  {"md_fname7", kInt, 1024},
+  {"md_fname8", kInt, 1024},
+  {"md_fcnt5", kInt, 1024},
+  {"md_fcnt6", kInt, 1024},
+  {"md_fcnt7", kInt, 1024},
+  {"md_fcnt8", kInt, 1024},
+  {"md_fcol5", kInt, 9},
+  {"md_fcol6", kInt, 9},
+  {"md_fcol7", kInt, 9},
+  {"md_fcol8", kInt, 9},
 };
 constexpr int k_status = 0;
 constexpr int k_patching = 1;
@@ -3525,6 +3544,15 @@ constexpr int k_rnd_amt = 3427;
 constexpr int k_rnd_b_patch = 3428;
 constexpr int k_rnd_b_module = 3429;
 constexpr int k_rnd_tune = 3430;
+constexpr int k_md_ftab = 3431;
+constexpr int k_md_b_fprev = 3432;
+constexpr int k_md_b_fnext = 3433;
+constexpr int k_md_t_fpage = 3434;
+constexpr int k_md_l_fmany = 3435;
+constexpr int k_md_fdot0 = 3436;
+constexpr int k_md_fname5 = 3438;
+constexpr int k_md_fcnt5 = 3442;
+constexpr int k_md_fcol5 = 3446;
 constexpr int kSlotStride = 33, kViewStride = 97;
 constexpr int kViewJackOffset = 33, kViewLampOffset = 81, kViewLamps = 16;
 } // namespace prm

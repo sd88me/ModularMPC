@@ -381,23 +381,39 @@ inline std::vector<J> picker(const std::vector<std::string> &types, const J &S)
 		                     indexOf(opts, name) + 1, group, ind));
 		return out;
 	};
+	// the series chips: all of them if they fit the row; else ALL, then a run of them between < and >, which go to the next run's first series
+	const int slots = (pw - 40 + 4) / (sw + 4), nf = int(families.size()), run = int(row1.size()) <= slots ? nf : slots - 3;
+	using Chips = std::vector<std::pair<std::string, std::string>>; // (chip name, the filter it sets)
+	auto chipsOf = [&](int r, const std::string &name) {
+		Chips c;
+		if (r || run == nf) {
+			for (const auto &other : r ? row2 : row1) c.push_back({other.first, other.first});
+			return c;
+		}
+		const int at = has(families, name) ? indexOf(families, name) / run * run : 0;
+		c.push_back({"ALL", "ALL"});
+		if (at) c.push_back({"<", families[size_t(at - run)]});
+		for (int f = at; f < std::min(nf, at + run); ++f) c.push_back({families[size_t(f)], families[size_t(f)]});
+		if (at + run < nf) c.push_back({">", families[size_t(at + run)]});
+		return c;
+	};
 	std::vector<J> out;
 	const std::string &view = P.at("pk_view").s;
 	for (size_t v = 0; v < pages.size(); ++v) {
 		const Page &pg = pages[v];
 		const std::vector<std::string> ind = {"IndexedEnabling/" + std::to_string(v + 1) + "/" + std::to_string(nv) + "/" + view};
 		out.push_back(image("picker page " + std::to_string(v), im.at("panel").s, bounds(px0, py0, pw, ph), ind));
-		int r = 0;
-		for (const Row *row : {&row1, &row2}) {
+		for (int r = 0; r < 2; ++r) {
 			int x = px0 + 20;
-			for (const auto &other : *row) {
+			for (const auto &other : chipsOf(r, pg.name)) {
 				const std::string box = bounds(x, py0 + 58 + r * (sh + 6), sw, sh);
-				out.push_back(image("chip " + std::to_string(v) + " " + other.first, im.at("chip").at(other.first).at(other.first == pg.name ? 0 : 1).s, box, ind));
+				const std::string picture = other.first == "<" ? im.at("less").at(1).s : other.first == ">" ? im.at("more").at(1).s
+				                            : im.at("chip").at(other.first).at(other.first == pg.name ? 0 : 1).s;
+				out.push_back(image("chip " + std::to_string(v) + " " + other.first, picture, box, ind));
 				out.push_back(button("filter " + std::to_string(v) + " " + other.first, im.at("clear").s, im.at("clear").s, view, box,
-				                     first[other.first] + 1, nv, ind));
+				                     first[other.second] + 1, nv, ind));
 				x += sw + 4;
 			}
-			++r;
 		}
 		for (size_t m = 0; m < pg.items.size(); ++m) {
 			const int x = px0 + 12 + gap + int(m % size_t(cols)) * (tw + gap), y = py0 + top + int(m / size_t(cols)) * (th + gap);

@@ -85,16 +85,28 @@ def picker(types, S):
             return out
         on, off = im["tile"][name]
         return [button("pick %s %s" % (key, name), on, off, P["pk_pick"], B_(x, y, tw, th), opts.index(name) + 1, group, ind=ind)]
+    # the series chips: all of them if they fit the row; else ALL, then a run of them between < and >, which go to the next run's first series
+    slots = (pw - 40 + 4) // (sw + 4)
+    run = len(families) if len(row1) <= slots else slots - 3
+    def chips_of(r, name):
+        """[(chip name, the filter it sets)] of row r on a page of filter `name`."""
+        row = (row1, row2)[r]
+        if r or run == len(families):
+            return [(other, other) for other, _ in row]
+        at = families.index(name) // run * run if name in families else 0
+        return ([("ALL", "ALL")] + ([("<", families[at - run])] if at else []) + [(f, f) for f in families[at:at + run]]
+                + ([(">", families[at + run])] if at + run < len(families) else []))
     out = []
     for v, (name, items, i, n) in enumerate(pages):
         ind = ["IndexedEnabling/%d/%d/%s" % (v + 1, nv, P["pk_view"])]      # page v is value v + 1
         out.append(image("picker page %d" % v, im["panel"], B_(px0, py0, pw, ph), ind=ind))
-        for r, row in enumerate((row1, row2)):
+        for r in range(2):
             x = px0 + 20
-            for other, _ in row:
+            for other, to in chips_of(r, name):
                 box = B_(x, py0 + 58 + r * (sh + 6), sw, sh)
-                out.append(image("chip %d %s" % (v, other), im["chip"][other][0 if other == name else 1], box, ind=ind))
-                out.append(button("filter %d %s" % (v, other), im["clear"], im["clear"], P["pk_view"], box, first[other] + 1, nv, ind=ind))
+                picture = im["less"][1] if other == "<" else im["more"][1] if other == ">" else im["chip"][other][0 if other == name else 1]
+                out.append(image("chip %d %s" % (v, other), picture, box, ind=ind))
+                out.append(button("filter %d %s" % (v, other), im["clear"], im["clear"], P["pk_view"], box, first[to] + 1, nv, ind=ind))
                 x += sw + 4
         for m, t in enumerate(items):
             x = px0 + 12 + g["gap"] + (m % g["cols"]) * (tw + g["gap"])

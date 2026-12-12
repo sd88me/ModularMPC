@@ -24,7 +24,7 @@ namespace cm {
 
 class ModulesUi {
 public:
-	static constexpr int kRows = 7, kFam = 5, kType = 9, kShow = 5, kList = 20;
+	static constexpr int kRows = 7, kFam = 9, kFam0 = 5, kType = 9, kShow = 5, kList = 20;
 	enum Text { kAllow, kNote, kApplyTxt, kActTxt, kPage, kTitle, kTitle2, kSub, kText0, kText1, kText2, kText3, kCtl, kIn, kOut, kRack, kCost, kState, kTexts };
 	static constexpr size_t kMaxText = 31;   // the SDK passes the host at most 31 characters of a parameter's display string
 	enum Button { kPrev, kNext, kAct, kApply, kClear, kButtons };
@@ -58,7 +58,14 @@ public:
 	void more() { ++m_listPage; refresh(); }
 	int listKind() const { return m_listKind; }
 	void setShow(int v) { m_show = std::clamp(v, 0, kShow - 1); m_pageNo = 0; if (m_show == kAvailable) look(); refresh(); }
-	void setFamily(int v) { m_fam = std::clamp(v, 0, kFam - 1); m_pageNo = 0; refresh(); }
+	void setFamily(int row) // a row of the series list: 0 All, then this page's series (kFam: no row, nothing to do)
+	{
+		if (row < 0 || row >= kFam) return;
+		m_fam = row ? m_famPage * (kFam - 1) + row : 0;
+		m_pageNo = 0;
+		refresh();
+	}
+	void familyPage(int by) { m_famPage += by; refresh(); } // the series list's Prev / Next: the filter stays
 	void setType(int v) { m_type = std::clamp(v, 0, kType - 1); m_pageNo = 0; refresh(); }
 	// call often: takes in what the downloader has done
 	void tick()
@@ -133,6 +140,10 @@ public:
 	int state(int row) const { return m_state[size_t(row)]; }
 	int typeColour(int row) const { return m_tcol[size_t(row)]; }
 	int famColour(int i) const { return m_fcol[size_t(i)]; }
+	int famRow() const { return m_famRow; }          // the lit row of the series list; kFam: the chosen series is on another page
+	int famMany() const { return m_famMany; }        // more series than a page holds
+	int filterOn(int tab) const { return (tab ? m_type : m_fam) > 0; }
+	std::string famPageText() const { std::lock_guard<std::mutex> l(m_mu); return m_fpage; }
 	int bar() const { return m_bar; }
 	int thumb() const { return m_thumb; }
 	int pending() const { return m_pending; }
@@ -157,13 +168,14 @@ private:
 		if (m_dl.busy()) m_note = kLookingNote;
 	}
 	bool m_loaded = false;
-	int m_show = 0, m_fam = 0, m_type = 0, m_pageNo = 0, m_selRow = 0, m_bar = 0, m_thumb = 0, m_pending = 0;
+	int m_show = 0, m_fam = 0, m_type = 0, m_pageNo = 0, m_selRow = 0, m_famPage = 0, m_famRow = 0, m_famMany = 0, m_bar = 0, m_thumb = 0, m_pending = 0;
 	std::string m_selected, m_note;
 	std::vector<std::string> m_page_ids;
 	std::vector<mm::Module> m_mods;
 	std::string m_t[kTexts], m_name[kRows], m_meta[kRows], m_fname[kFam], m_fcnt[kFam], m_tcnt[kType];
 	int m_state[kRows] = {}, m_tcol[kRows] = {}, m_fcol[kFam] = {};
 	int m_listKind = 0, m_listPage = 0;
+	std::string m_fpage;
 	std::string m_l[kList], m_lpage;
 	mutable std::mutex m_mu;
 	std::atomic<bool> m_changed{false};
@@ -380,11 +392,18 @@ private:
 		for (int i = 0; i < kFam; ++i) { m_fname[i].clear(); m_fcnt[i].clear(); m_fcol[i] = 0; }
 		m_fname[0] = "All series";
 		m_fcnt[0] = std::to_string(m_mods.size());
-		for (size_t f = 0; f < fams.size() && f + 1 < size_t(kFam); ++f) {
-			m_fname[f + 1] = fams[f];
-			m_fcnt[f + 1] = std::to_string(std::count_if(m_mods.begin(), m_mods.end(), [&](const mm::Module &m) { return m.family == fams[f]; }));
-			m_fcol[f + 1] = seriesColour(fams[f]);
+		const int per = kFam - 1, famPages = std::max(1, (int(fams.size()) + per - 1) / per);
+		m_famPage = std::clamp(m_famPage, 0, famPages - 1);
+		for (int r = 1; r < kFam; ++r) {
+			const size_t f = size_t(m_famPage * per + r - 1);
+			if (f >= fams.size()) break;
+			m_fname[r] = fams[f];
+			m_fcnt[r] = std::to_string(std::count_if(m_mods.begin(), m_mods.end(), [&](const mm::Module &m) { return m.family == fams[f]; }));
+			m_fcol[r] = seriesColour(fams[f]);
 		}
+		m_famRow = m_fam == 0 ? 0 : (m_fam - 1) / per == m_famPage ? (m_fam - 1) % per + 1 : kFam;
+		m_famMany = famPages > 1;
+		m_fpage = famPages > 1 ? std::to_string(m_famPage + 1) + " / " + std::to_string(famPages) : std::string();
 		m_tcnt[0] = std::to_string(m_mods.size());
 		for (int i = 0; i < 8; ++i)
 			m_tcnt[i + 1] = std::to_string(std::count_if(m_mods.begin(), m_mods.end(), [&](const mm::Module &m) {
@@ -449,6 +468,8 @@ private:
 		for (const auto &x : m_tcnt) add(x);
 		for (const auto &x : m_l) add(x);
 		add(m_lpage);
+		add(m_fpage);
+		add(std::to_string(m_famRow) + "," + std::to_string(m_fam) + "," + std::to_string(m_type));
 		for (int v : m_state) add(std::to_string(v));
 		for (int v : m_tcol) add(std::to_string(v));
 		for (int v : m_fcol) add(std::to_string(v));

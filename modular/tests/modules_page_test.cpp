@@ -1,6 +1,7 @@
 // The MODULES page through the plugin: filters and pages, the selected module's detail, the queue and the allowance, and apply writing
 // the skin and rackset.txt. Drives the parameters the page's widgets drive and reads the texts its labels show.
-//   ./build/modules_page_test <plugin .so> <folder with Store/ and Plugin Skins/>
+//   ./build/modules_page_test <plugin .so> <folder with Store/ and Plugin Skins/> [series]
+// With `series` the folder's store has ten series (core/tests/many_series.py): the series list's pages and the two tabs.
 #include <dlfcn.h>
 #include <chrono>
 #include <cmath>
@@ -56,6 +57,33 @@ int main(int argc, char **argv)
 	e->dispatcher(e, effMainsChanged, 0, 1, nullptr, 0);
 	sleepMs(600);
 
+	if (argc > 3 && !std::strcmp(argv[3], "series")) {
+		auto rows = [&] { std::string s; for (int i = 0; i < 9; ++i) s += text("md_fname" + std::to_string(i)) + ","; return s; };
+		check("ten series: All and the first eight", rows() == "All series,S1,S2,S3,S4,S5,S6,S7,S8,", rows());
+		check("the list says it has pages", num("md_l_fmany") == 1 && text("md_t_fpage") == "1 / 2", text("md_t_fpage"));
+		check("no filter, no dot; All is lit", num("md_fdot0") == 0 && num("md_fdot1") == 0 && num("md_fam") == 0);
+		tap("md_b_fnext");
+		check("Next: the other two, the filter unchanged", rows() == "All series,S9,S10,,,,,,," && text("md_t_fpage") == "2 / 2" && has(text("md_t_allow"), "types") && num("md_fam") == 0, rows());
+		check("a later row has its count and colour", text("md_fcnt2") != "" && num("md_fcol2") == 4 && text("md_fcnt3") == "", text("md_fcnt2"));
+		const std::string all = text("md_t_page");
+		setInt("md_fam", 2); sleepMs(500);
+		check("its second row filters by S10", num("md_fam") == 2 && num("md_fdot0") == 1 && text("md_t_page") != all && has(text("md_meta0"), "S10 /"), text("md_meta0"));
+		tap("md_b_fprev");
+		check("Prev: the first page, no row lit, the filter stays", text("md_t_fpage") == "1 / 2" && num("md_fam") == 9 && has(text("md_meta0"), "S10 /"), std::to_string(num("md_fam")));
+		check("row 8 too", (setInt("md_fam", 8), sleepMs(500), has(text("md_meta0"), "S8 /")), text("md_meta0"));
+		setInt("md_ftab", 1); sleepMs(300);
+		setInt("md_type", 1); sleepMs(500);
+		check("both filters work together, each tab with its dot", num("md_fdot0") == 1 && num("md_fdot1") == 1 && has(text("md_meta0") + "S8 /", "S8 /"), text("md_meta0"));
+		setInt("md_type", 0); sleepMs(300);
+		setInt("md_ftab", 0); sleepMs(300);
+		setInt("md_fam", 0); sleepMs(500);
+		check("All series again", num("md_fdot0") == 0 && text("md_t_page") == all, text("md_t_page"));
+		e->dispatcher(e, effMainsChanged, 0, 0, nullptr, 0);
+		e->dispatcher(e, effClose, 0, 0, nullptr, 0);
+		dlclose(h);
+		std::printf("%s\n", fails ? "FAILED" : "PASSED");
+		return fails ? 1 : 0;
+	}
 	check("the page's parameters exist", prm::k_md_sel >= 0 && lay::kMdRows == 7);
 	check("the allowance: all 43 types installed", has(text("md_t_allow"), "43 of 64 types"), text("md_t_allow"));
 	check("the bar follows", num("md_bar") == 43);

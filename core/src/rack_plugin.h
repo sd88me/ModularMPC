@@ -248,6 +248,10 @@ public:
 			if (getBool(index)) clearTaps_.fetch_add(1);
 			return;
 		}
+		if (prm::k_md_b_fprev >= 0 && (index == prm::k_md_b_fprev || index == prm::k_md_b_fnext)) { // the series list's arrows: counted
+			if (getBool(index)) mdFamTaps_.fetch_add(index == prm::k_md_b_fnext ? 1 : -1);
+			return;
+		}
 		if (prm::k_md_b_more >= 0 && index == prm::k_md_b_more) { // the full list's "More": counted, like the page's other buttons
 			if (getBool(index)) mdMore_.fetch_add(1);
 			return;
@@ -1700,14 +1704,19 @@ private:
 	{
 		const int t0 = prm::k_md_t_allow;
 		if (index >= t0 && index < t0 + cm::ModulesUi::kTexts) { out = modules_.text(0, index - t0); return true; }
+		if (prm::k_md_t_fpage >= 0 && index == prm::k_md_t_fpage) { out = modules_.famPageText(); return true; }
+		constexpr int kFam0 = cm::ModulesUi::kFam0, kMore = cm::ModulesUi::kFam - kFam0; // the series rows are in two runs of the table
+		if (prm::k_md_fname5 >= 0 && index >= prm::k_md_fname5 && index < prm::k_md_fname5 + kMore) { out = modules_.text(3, kFam0 + index - prm::k_md_fname5); return true; }
+		if (prm::k_md_fcnt5 >= 0 && index >= prm::k_md_fcnt5 && index < prm::k_md_fcnt5 + kMore) { out = modules_.text(4, kFam0 + index - prm::k_md_fcnt5); return true; }
 		struct G { int first, n, kind; };
-		for (const G &g : {G{prm::k_md_name0, cm::ModulesUi::kRows, 1}, G{prm::k_md_meta0, cm::ModulesUi::kRows, 2}, G{prm::k_md_fname0, cm::ModulesUi::kFam, 3},
-		                   G{prm::k_md_fcnt0, cm::ModulesUi::kFam, 4}, G{prm::k_md_tcnt0, cm::ModulesUi::kType, 5},
+		for (const G &g : {G{prm::k_md_name0, cm::ModulesUi::kRows, 1}, G{prm::k_md_meta0, cm::ModulesUi::kRows, 2}, G{prm::k_md_fname0, kFam0, 3},
+		                   G{prm::k_md_fcnt0, kFam0, 4}, G{prm::k_md_tcnt0, cm::ModulesUi::kType, 5},
 		                   G{prm::k_md_l0, cm::ModulesUi::kList, 6}, G{prm::k_md_l_page, 1, 7}})
 			if (index >= g.first && index < g.first + g.n) { out = modules_.text(g.kind, index - g.first); return true; }
 		return false;
 	}
 
+	static int mdFamColour(int row) { return row < cm::ModulesUi::kFam0 ? prm::k_md_fcol0 + row : prm::k_md_fcol5 + row - cm::ModulesUi::kFam0; }
 	void assertValue(int i, float plain) // set it again if the host changed it from what we last pushed
 	{
 		if (dirty_[size_t(i)].load()) return; // the host has just changed it (a tap): the worker has yet to read that, not to undo it
@@ -1845,6 +1854,7 @@ private:
 			mdLastTap_[b] = now;
 			modules_.button(b);
 		}
+		if (const int by = mdFamTaps_.exchange(0); by && now - mdLastFam_ >= 150) { mdLastFam_ = now; modules_.familyPage(by > 0 ? 1 : -1); }
 		if (mdMore_.exchange(0) && now - mdLastMore_ >= 150) { mdLastMore_ = now; modules_.more(); }
 		modules_.tick();
 		if (prm::k_md_list >= 0) {
@@ -1861,7 +1871,11 @@ private:
 			assertValue(prm::k_md_state0 + r, float(modules_.state(r)));
 			assertValue(prm::k_md_tcol0 + r, float(modules_.typeColour(r)));
 		}
-		for (int f = 0; f < cm::ModulesUi::kFam; ++f) assertValue(prm::k_md_fcol0 + f, float(modules_.famColour(f)));
+		for (int f = 0; f < cm::ModulesUi::kFam; ++f) assertValue(mdFamColour(f), float(modules_.famColour(f)));
+		assertValue(prm::k_md_fam, float(modules_.famRow()));
+		assertValue(prm::k_md_l_fmany, float(modules_.famMany()));
+		assertValue(prm::k_md_fdot0, float(modules_.filterOn(0)));
+		assertValue(prm::k_md_fdot0 + 1, float(modules_.filterOn(1)));
 		if (!modules_.takeChanged()) return;
 		// Only the texts that changed are pushed (a row picked changes the detail pane, not the list or the filters), and the host is asked
 		// to re-read names only if one did: that re-read walks every parameter of the plugin (3,000 and more), so it is the costly part.
@@ -1881,15 +1895,22 @@ private:
 		text(prm::k_md_t_allow, cm::ModulesUi::kTexts);
 		text(prm::k_md_name0, cm::ModulesUi::kRows);
 		text(prm::k_md_meta0, cm::ModulesUi::kRows);
-		text(prm::k_md_fname0, cm::ModulesUi::kFam);
-		text(prm::k_md_fcnt0, cm::ModulesUi::kFam);
+		text(prm::k_md_fname0, cm::ModulesUi::kFam0);
+		text(prm::k_md_fcnt0, cm::ModulesUi::kFam0);
+		text(prm::k_md_fname5, cm::ModulesUi::kFam - cm::ModulesUi::kFam0);
+		text(prm::k_md_fcnt5, cm::ModulesUi::kFam - cm::ModulesUi::kFam0);
+		text(prm::k_md_t_fpage, 1);
 		text(prm::k_md_tcnt0, cm::ModulesUi::kType);
 		if (prm::k_md_list >= 0) { text(prm::k_md_l0, cm::ModulesUi::kList); text(prm::k_md_l_page, 1); }
 		for (int r = 0; r < cm::ModulesUi::kRows; ++r) {
 			pushValue(prm::k_md_state0 + r, float(modules_.state(r)));
 			pushValue(prm::k_md_tcol0 + r, float(modules_.typeColour(r)));
 		}
-		for (int f = 0; f < cm::ModulesUi::kFam; ++f) pushValue(prm::k_md_fcol0 + f, float(modules_.famColour(f)));
+		for (int f = 0; f < cm::ModulesUi::kFam; ++f) pushValue(mdFamColour(f), float(modules_.famColour(f)));
+		pushValue(prm::k_md_fam, float(modules_.famRow()));
+		pushValue(prm::k_md_l_fmany, float(modules_.famMany()));
+		pushValue(prm::k_md_fdot0, float(modules_.filterOn(0)));
+		pushValue(prm::k_md_fdot0 + 1, float(modules_.filterOn(1)));
 		pushValue(prm::k_md_sel, float(modules_.selRow()));
 		pushValue(prm::k_md_bar, float(modules_.bar()));
 		pushValue(prm::k_md_thumb, float(modules_.thumb()));
@@ -2136,8 +2157,9 @@ private:
 	std::atomic<unsigned> taps_[kTaps] = {};
 	cm::ModulesUi modules_;                                  // the MODULES page (ModularMPC)
 	std::atomic<unsigned> mdTaps_[cm::ModulesUi::kButtons] = {};
-	long long mdLastTap_[cm::ModulesUi::kButtons] = {}, mdRefreshed_ = 0, mdLastMore_ = 0;
+	long long mdLastTap_[cm::ModulesUi::kButtons] = {}, mdRefreshed_ = 0, mdLastMore_ = 0, mdLastFam_ = 0;
 	std::atomic<unsigned> mdMore_{0};
+	std::atomic<int> mdFamTaps_{0};
 	int mdCounter_ = 0;
 	long long lastTap_[kTaps] = {};
 	std::atomic<bool> closeKeyboard_{false}, tellHost_{false};
