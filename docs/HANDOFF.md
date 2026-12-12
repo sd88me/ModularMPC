@@ -24,9 +24,10 @@ Needs a **plugin rebuild**. Owner's items, then ours:
 - Item 5 (polyphonic cables) done and tested: mono output of all 38 modules is bit-identical; `conform` prints a NOTE; contract and guide updated. Also fixed: the 914 ran 25 times slower in silence.
 - Item 3 (Randomise) done and tested on the PC: `core/src/randomise.h` (rule, `core/tests/randomise_test.cpp`), marks in the modules (`tuningControls`, `keepControls`, `keepAllControls`; hosted VCV modules use
   `randomizeEnabled`), `randomise()` and undo in `rack_plugin.h`, the menu section in `actions_menu.py`, plugin test `modular/tests/randomise_menu_test.cpp`; both tests are in `modular/build.sh test`, which passes.
-  Menu checked in the offline preview; SDK contract (7), guide, manual, features page and README updated. **Still to do:** try it on the Live III; a new screenshot of the Actions menu (`actions.png`) for the site.
+  Menu checked in the offline preview; SDK contract (7), guide, manual, features page and README updated. On the Live III (dev build `1.0.0-dev`, 2026-12-12) the menu, Patch, Module and Undo work, and the rebuilt downloaded packs load. **Still to do:** the owner's own try; a new screenshot of the Actions menu (`actions.png`) for the site.
 - Fixed on the way: the BASICS EXTRA pack did not link since `80ab044` (`LightInfo.cpp` compiled twice); `make_pack.py` now skips a Rack file the plugin's stage has already.
-- Not started: items 1, 2 and 6. Nothing is on the device, nothing is released.
+- Not started: items 1, 2 and 6. Nothing is released.
+- A change of ABI stamp makes downloaded packs (BASICS EXTRA, 200 SERIES) unusable until rebuilt: for a device test build them with `core/tools/build_registry.py` and lay their `folder/` over the plugin's.
 
 Done 2026-12-12: the 200 SERIES, first community pack, merged and live; merging a registry change publishes it (`.github/workflows/publish.yml`, `docs/PACKS.md`).
 CABLES: the scroll glitch is confirmed gone on the Gen2 (Live III); Gen1 not checked.
