@@ -25,6 +25,8 @@ python3 sdk/tools/preview_cards.py my-pack                 # my-pack/build/sdk/c
 python3 sdk/tools/render_module.py my-pack my.filter out.wav --in SIG=saw:110 --set CUTOFF=0.4   # hear it: a WAV, 4 s
 ```
 
+The script makes the folder at the top of this repository. For a pack you mean to publish, move it to a folder of its own from the start (see "Your pack in its own repository") and give the tools its path.
+
 `my-pack/` now holds the ATTEN and LFO example modules under your series' name. Keep them as models while you write your own, then delete them (their lines in `entries.h`, `cards.py`, `pack.py`, and `modules.lock`).
 
 ## 2. Write the engine
@@ -59,10 +61,22 @@ Things to know (each is in CONTRACT.md):
 - **`tick()` is hot**: it runs 96 000 times a second for every module. No allocation, locks or logging (section 3).
 - **`prepare(fs)` resets everything**, including phases and filter memories. The check proves it.
 - **Time-based modules** (LFO, envelopes, delays, filters): compute coefficients from `fs` in `prepare()`, not from constants. Look at `lfo.h`.
-- **Polyphony** (up to 16 voices on a cable): `readVoice(v)`, `netChannels()`, `channels`, `setVoltage(v, x)`. See `atten.h` (section 4). **A mono module reads its audio inputs with `readSum()`**, or chords lose all notes but one (`read()` is for control voltages): CONTRACT 4.
+- **Polyphony**: a cable carries up to 16 voices, and a mono module that reads audio the obvious way hears only the first. Read the next section before you write an input.
 - **Randomise** moves every knob and switch. Mark an oscillator's pitch and range with `tuningControls`, and what must stay put (a run switch, an output's level) with `keepControls`: CONTRACT 7.
 - **Noise**: take randomness from a seeded generator initialised in `seed()`/`prepare()`, never `rand()`, so two loads of a patch sound alike.
 - **The keyboard bus** (`bus.cv`, `bus.gate`, `bus.trig`) is the case's keyboard connection; most modules ignore it.
+
+### Polyphonic cables
+
+A player with chords sends several voices down one cable. Decide for every input which of three kinds it is:
+
+| Your input | Read it with | What it gets |
+| --- | --- | --- |
+| Audio into a mono module (mixer, filter, delay, reverb) | `jacks[k].readSum(normal)` | every voice added together |
+| Control voltage into a mono module (cutoff CV, gate, pitch) | `jacks[k].read(normal)` | the first voice |
+| Any input of a polyphonic module | `jacks[k].readVoice(v, normal)` | voice `v` (a mono cable feeds them all) |
+
+A polyphonic module takes its voice count from the cable it follows (`netChannels()`), sets `channels` on each output and writes each voice with `setVoltage(v, x)`: `atten.h` is the whole shape. `modcheck` sends a signal on the second voice and lists the inputs that did not answer it, so read that list: a mixer channel or an audio input named there is a bug.
 
 ## 3. Register it
 
@@ -96,6 +110,21 @@ python3 sdk/tools/preview_cards.py my-pack          # outlines show the knobs, s
 ```
 
 Q-Links: in `tools/pack.py`, `qlink_layout()` gives each module its rows of up to four controls, the ones a hand wants first at the front.
+
+### Panels of your own
+
+A pack that does nothing gets the studio look. To draw your own, add any of these to `tools/pack.py` (with `CARD_STYLE = "own"`); each is optional, and `px` is pixels per millimetre:
+
+| Function | Returns | Draws |
+| --- | --- | --- |
+| `card_art(t, items, units, px)` | a picture `units` half units wide and a card high, or `None` | the whole face: panel, print, scales and the fixed parts (screws, jack plates). Not the parts that move |
+| `moving_frames(t, i, px)` | `(key, [frames])` or `None` | a knob (64 frames, lowest first), a switch (frame n = value n) or a button, centred on the item. `key` names the strip: items with the same key share it |
+| `slider_cap(t, w, h)` | a picture, or `None` | the cap of a fader, about `w` x `h` pixels |
+| `PICKER_TILE(size, name, descr, units, colour, on)` | a picture | the module's tile in the picker |
+
+`None` leaves that part to the studio look. The Modules page picture is your card with its parts at their defaults, made for you. The Q-Link numbers go where the card is clear of print: on a light panel that is where it matches the panel's own shade, so keep the bare panel even. `sys-55/tools/moog_look.py` is a worked example. `preview_cards.py` draws your `card_art`.
+
+If you render your art in Blender or another program, commit the pictures to your repository and load them with a path taken from `__file__`: the project's build has only Python and Pillow.
 
 ## 5. Check it
 
@@ -137,7 +166,24 @@ python3 core/tools/make_pack.py my-pack out                 # out/folder goes ov
 Copy `out/folder/` over a copy of the plugin folder (PC test: `modular/tests/pack_module_test.sh` does exactly this with the example LFO) and the module appears on the
 Modules page. `PACKS.md` explains what is checked and why a pack can be refused.
 
-## 8. Listen, and submit
+## 8. Your pack in its own repository
+
+Keep your pack in a repository of its own, outside this one: the project's build fetches it, at one exact commit, into a temporary folder somewhere else. So **no path in your pack may point outside it** (`../../core/...` works on your computer and fails there). `modcheck.py`, `preview_cards.py` and `make_pack.py` all take a folder anywhere:
+
+```sh
+python3 sdk/tools/modcheck.py ~/my-pack
+```
+
+To run the project's own build of your commit before you publish it, list it in a copy of the registry and tell git to read that address from your folder:
+
+```sh
+printf '{"format":1,"packs":[{"pack":"my-pack","repo":"https://github.com/you/my-pack","commit":"%s","path":"."}]}' \
+    "$(git -C ~/my-pack rev-parse HEAD)" > /tmp/my-registry.json
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="url.file://$HOME/my-pack.insteadOf" GIT_CONFIG_VALUE_0=https://github.com/you/my-pack \
+    REGISTRY=/tmp/my-registry.json python3 core/tools/build_registry.py /tmp/my-registry-out
+```
+
+## 9. Listen, and submit
 
 The checks prove a module is safe and consistent, not that it sounds right. Say in the pull request how you judged the sound (a recording from `render_module.py`, a comparison with the circuit, a description). The project builds your pack from your repository (see [SUBMITTING.md](SUBMITTING.md)) and a maintainer tries it on a device.
 

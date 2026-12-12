@@ -29,7 +29,14 @@ struct Packs {
 	std::vector<const Entry *> modules;
 	std::map<const Entry *, std::string> from;    // the library each came from
 	std::vector<std::string> log;                 // what happened, for the plugin's log
+	std::map<std::string, std::string> refused;   // packs left out (or partly), and why, in words for the Modules page
 };
+// "200-series-arm64.so" -> "200-series"
+inline std::string packName(const std::string &library)
+{
+	const size_t at = library.rfind('-');
+	return at == std::string::npos ? library : library.substr(0, at);
+}
 inline Packs &packs()
 {
 	static Packs &p = *new Packs();
@@ -129,10 +136,12 @@ inline void loadPacks(const std::string &folder, const std::function<std::unique
 		// A pack that takes MPC down while loading would do so at every start. So a mark is left while it loads; a pack whose mark is
 		// still there crashed last time and is left alone (delete the .failed file to try it again).
 		const std::string mark = f + ".failed";
-		if (::access(mark.c_str(), F_OK) == 0) { say("skipped, it failed while loading before"); continue; }
+		packs().refused.erase(packName(name));
+		auto refuse = [&](const char *why) { packs().refused[packName(name)] = why; };
+		if (::access(mark.c_str(), F_OK) == 0) { say("skipped, it failed while loading before"); refuse("It crashed while loading before, so it is left out."); continue; }
 		if (FILE *m = std::fopen(mark.c_str(), "w")) std::fclose(m);
 		// A cut-off file (a download that stopped) can kill the process inside the system's loader, so its shape is checked first.
-		if (!intactLibrary(f)) { say("not a whole library for this processor"); std::remove(mark.c_str()); continue; }
+		if (!intactLibrary(f)) { say("not a whole library for this processor"); refuse("Its file is cut off or is for another processor."); std::remove(mark.c_str()); continue; }
 		packs().seen.insert(state);
 		void *h = ::dlopen(f.c_str(), RTLD_NOW | RTLD_LOCAL);
 		MpkEntry entry = h ? reinterpret_cast<MpkEntry>(::dlsym(h, "mpk_pack")) : nullptr;
@@ -141,6 +150,11 @@ inline void loadPacks(const std::string &folder, const std::function<std::unique
 		if (!p) fault = std::string("not loaded (") + (h ? "no mpk_pack" : ::dlerror()) + ")";
 		else if (p->magic != kPackMagic || !p->stamp || std::strcmp(p->stamp, abiStamp())) fault = "made for another version of the plugin";
 		else if (!p->count || p->count > uint32_t(kPackModules) || !p->entries) fault = "an incomplete pack";
+		if (!p) refuse("Its library could not be loaded.");
+		else if (p->magic != kPackMagic || !p->stamp || std::strcmp(p->stamp, abiStamp())) refuse("Made for another version of ModularMPC.");
+		else if (!fault.empty()) refuse("The pack is incomplete.");
+		// nothing of a pack refused whole is in use: let go of it, or the file downloaded over it would be given this handle again
+		if (!fault.empty() && h) ::dlclose(h);
 		int added = 0;
 		std::string firstId;
 		for (uint32_t i = 0; fault.empty() && i < p->count; ++i) {
@@ -169,11 +183,19 @@ inline void loadPacks(const std::string &folder, const std::function<std::unique
 				packs().from[&e] = name;
 				if (!added++) firstId = e.id;
 			}
-			else say(bad);
+			else { say(bad); refuse("It has a module the rack cannot use."); }
 		}
 		say(fault.empty() ? std::to_string(added) + " module(s)" + (added ? ", first " + firstId : "") : fault);
 		std::remove(mark.c_str());
 	}
+}
+
+// a module of a pack that loaded cannot be used after all (its screen files): the pack is listed as refused
+inline void refuseModule(const std::string &id, const std::string &why)
+{
+	std::lock_guard<std::mutex> lock(packs().mu);
+	for (const Entry *e : packs().modules)
+		if (id == e->id) packs().refused[packName(packs().from[e])] = why;
 }
 
 // the pack's module of this id, if a pack has one

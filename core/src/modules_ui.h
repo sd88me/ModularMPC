@@ -11,6 +11,7 @@
 #include <cctype>
 #include <cstring>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -31,6 +32,7 @@ public:
 	enum Show { kAll, kInstalled, kAvailable, kInRack, kQueued };
 
 	std::function<int(const std::string &id)> inRack;   // how many of this module the rack holds
+	std::function<std::map<std::string, std::string>()> refused; // packs that did not load, and why (cm::Packs::refused)
 	std::function<void()> loadNew;                       // loads what a download brought (the plugin's packs)
 	std::function<void(const std::string &)> say;        // the plugin's log
 
@@ -171,7 +173,8 @@ private:
 	int m_show = 0, m_fam = 0, m_type = 0, m_pageNo = 0, m_selRow = 0, m_famPage = 0, m_famRow = 0, m_famMany = 0, m_bar = 0, m_thumb = 0, m_pending = 0;
 	std::string m_selected, m_note;
 	std::vector<std::string> m_page_ids;
-	std::vector<mm::Module> m_mods;
+	std::vector<mm::Module> m_mods, m_bad; // m_bad: a row for each pack that did not load (id "pack:<name>", why in `sentence`)
+	bool m_nothing = false;                // the filters match nothing: no module to act on
 	std::string m_t[kTexts], m_name[kRows], m_meta[kRows], m_fname[kFam], m_fcnt[kFam], m_tcnt[kType];
 	int m_state[kRows] = {}, m_tcol[kRows] = {}, m_fcol[kFam] = {};
 	int m_listKind = 0, m_listPage = 0;
@@ -309,12 +312,18 @@ private:
 		return b;
 	}
 
-	const mm::Module *find(const std::string &id) const { for (const mm::Module &m : m_mods) if (m.id == id) return &m; return nullptr; }
+	const mm::Module *find(const std::string &id) const
+	{
+		for (const std::vector<mm::Module> *v : {&m_mods, &m_bad})
+			for (const mm::Module &m : *v) if (m.id == id) return &m;
+		return nullptr;
+	}
+	static bool badRow(const mm::Module &m) { return m.id.compare(0, 5, "pack:") == 0; }
 
 	void act()
 	{
-		const mm::Module *m = find(m_selected);
-		if (!m) return;
+		const mm::Module *m = m_nothing ? nullptr : find(m_selected);
+		if (!m || (badRow(*m) && !m->remote())) return;
 		if (m->remote()) {
 			if (m_dl.busy()) return;
 			m_dl.download(m->pack);
@@ -368,7 +377,22 @@ private:
 		m_mods = m_mgr->modules();
 		std::vector<std::string> fams;
 		for (const mm::Module &m : m_mods) if (std::find(fams.begin(), fams.end(), m.family) == fams.end()) fams.push_back(m.family);
+		// a pack that did not load gets a row of its own at the top, while no filter would hide it
+		m_bad.clear();
+		if (refused)
+			for (const auto &kv : refused()) {
+				mm::Module b;
+				b.id = "pack:" + kv.first;
+				b.type = b.family = kv.first;
+				b.sentence = kv.second;
+				for (const mm::Module &m : m_mods)
+					if (m.pack == kv.first) { b.pack = m.pack; b.packSize = m.packSize; } // (the site has a build for this plugin)
+				m_bad.push_back(b);
+			}
 		std::vector<const mm::Module *> view;
+		if (m_fam == 0 && m_type == 0)
+			for (const mm::Module &b : m_bad)
+				if (m_show == kAll || (m_show == kAvailable && b.remote())) view.push_back(&b);
 		for (const mm::Module &m : m_mods) if (shown(m, fams)) view.push_back(&m);
 		const int pages = std::max(1, (int(view.size()) + kRows - 1) / kRows);
 		m_pageNo = std::clamp(m_pageNo, 0, pages - 1);
@@ -382,6 +406,7 @@ private:
 			const mm::Module &m = *view[k];
 			m_page_ids.push_back(m.id);
 			if (m.id == m_selected) m_selRow = r + 1;
+			if (badRow(m)) { m_name[r] = fit(m.type); m_meta[r] = "Pack not loaded"; m_state[r] = 0; m_tcol[r] = 0; continue; }
 			m_name[r] = fit(m.type + " - " + sentenceCase(abbreviate(m.name.empty() ? m.type : m.name)));
 			m_meta[r] = m.family + " / " + typeName(m) + " / " + units(m.units);
 			m_state[r] = m.installed ? (m.queued ? 3 : 1) : (m.queued ? 2 : 0);
@@ -412,14 +437,27 @@ private:
 		const int after = m_mgr->afterCount(), left = m_mgr->limit() - after, pend = m_mgr->pending();
 		t[kAllow] = std::to_string(after) + " of " + std::to_string(m_mgr->limit()) + " types - " + (left >= 0 ? std::to_string(left) + " free" : std::to_string(-left) + " over");
 		m_bar = std::clamp(after, 0, m_mgr->limit());
-		t[kNote] = !m_note.empty() ? m_note : pend ? std::to_string(pend) + (pend == 1 ? " change waiting" : " changes waiting") : "";
+		t[kNote] = !m_note.empty() ? m_note : pend ? std::to_string(pend) + (pend == 1 ? " change waiting" : " changes waiting")
+		           : m_bad.empty() ? std::string() : std::to_string(m_bad.size()) + (m_bad.size() == 1 ? " pack not loaded" : " packs not loaded");
 		t[kApplyTxt] = pend ? "Apply and re-skin   (" + std::to_string(pend) + ")" : "Apply and re-skin";
 		m_pending = pend ? 1 : 0;
 		t[kPage] = std::to_string(m_pageNo + 1) + " / " + std::to_string(pages);
 		// the detail pane
-		const mm::Module *sel = find(m_selected);
+		m_nothing = view.empty();
+		const mm::Module *sel = m_nothing ? nullptr : find(m_selected);
 		m_thumb = 0;
-		if (sel) {
+		if (m_nothing) {
+			t[kTitle] = "Nothing matches";
+			t[kText0] = "No module fits these filters.";
+		} else if (sel && badRow(*sel)) {
+			t[kTitle] = fit(sel->type);
+			t[kSub] = "Pack not loaded";
+			const auto why = wrap(sel->sentence + (sel->remote() ? " Download it again." : ""), 30, 4);
+			t[kText0] = why[0]; t[kText1] = why[1]; t[kText2] = why[2]; t[kText3] = why[3];
+			t[kState] = "Not loaded";
+			if (sel->remote()) t[kActTxt] = m_dl.state() == dl::Downloader::kDownloading && m_dl.current() == sel->pack ? "Wait" : "Download";
+			sel = nullptr; // (nothing more to say, and no lists)
+		} else if (sel) {
 			m_thumb = sel->picture;
 			const auto title = wrap(sel->type + " - " + sentenceCase(abbreviate(sel->name.empty() ? sel->type : sel->name)), 30, 2);
 			t[kTitle] = title[0];

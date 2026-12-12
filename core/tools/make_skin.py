@@ -9,6 +9,7 @@ every column, shown by IndexedEnabling on the column's view parameter (v<k>_modu
 the view parameters in step with the per-slot parameters. Q-Links: 16 parameters (q01..q16) that the plugin points at the
 module section last tapped; numbered badges (XYPad pucks, placed by the plugin) show which control each one turns."""
 import json, math, os, sys
+import hashlib
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 CORE = os.path.dirname(os.path.abspath(__file__))
@@ -946,8 +947,8 @@ def badge_places(t, cover=None):
     K = PX * 2
     own = getattr(PACK, "card_art", None)
     drawn = own(t, items, units, PX) if own else None
-    if drawn is not None:            # a pack that draws its cards whole: what is printed is what is light on its dark panel
-        taken = drawn.convert("L").resize((drawn.width * 2, drawn.height * 2)).point(lambda v: 255 if v > 110 else 0)
+    if drawn is not None:            # a pack that draws its cards whole
+        taken = draw.print_mask(drawn.convert("L").resize((drawn.width * 2, drawn.height * 2)))
     else:
         taken = panel_art(t, items, ink=True, units=units).split()[-1].point(lambda v: 255 if v > 90 else 0)
     d = ImageDraw.Draw(taken)
@@ -1265,11 +1266,21 @@ def main():
     jstrip = save(jack_strip(6.6 * PX), "jack.png")
 
     strips = {}
-    def slider_strip(track_px):
-        key = ("s", track_px)
+    def own_cap(t, w, h):
+        """(a pack's fader cap for module t, or None; what tells its strip from another's): tools/pack.py slider_cap(t, w, h)."""
+        f = getattr(PACK, "slider_cap", None)
+        cap = f(t, w, h) if f else None
+        return (cap.convert("RGBA"), "_" + hashlib.sha256(cap.convert("RGBA").tobytes()).hexdigest()[:6]) if cap is not None else (None, "")
+
+    def slider_strip(t, track_px):
+        own, mark = own_cap(t, int(5.6 * PX), int(4.0 * PX))
+        key = ("s", track_px, mark)
         if key not in strips:
             r = rendered("cap.png")
-            if r is not None:   # rendered at 2x with a margin for its shadow
+            if own is not None:
+                cap = own
+                cw, ch = cap.size
+            elif r is not None:   # rendered at 2x with a margin for its shadow
                 cap = unhaze(r.resize((r.width // 2, r.height // 2), Image.LANCZOS))
                 cw, ch = cap.size
             else:
@@ -1279,7 +1290,7 @@ def main():
             im = Image.new("RGBA", (cw, fh * 64), (0, 0, 0, 0))
             for f in range(64):
                 im.alpha_composite(cap, (0, f * fh + int(track_px * (1 - f / 63))))
-            strips[key] = (save(im, "slider_%d.png" % track_px), cw, fh, 64)
+            strips[key] = (save(im, "slider_%d%s.png" % (track_px, mark)), cw, fh, 64)
         return strips[key]
     def knob_strip(dmm, span=270):
         key = ("k", dmm, span)
@@ -1337,9 +1348,10 @@ def main():
             btn_imgs[key] = (save(on, "btn_%02x%02x%02x_on.png" % key), save(off, "btn_%02x%02x%02x_off.png" % key), dpx)
         return btn_imgs[key]
 
-    def studio_strip(kind, colour, *a):
+    def studio_strip(kind, colour, *a, t=None):
         """The studio cards' moving parts, drawn per type colour: the same frame sizes and places as the rendered ones."""
-        key = ("studio", kind, colour) + tuple(tuple(v) if isinstance(v, list) else v for v in a)
+        own, mark = own_cap(t, int(5.6 * PX) + 8, int(4.0 * PX) + 4) if kind == "slider" else (None, "")
+        key = ("studio", kind, colour, mark) + tuple(tuple(v) if isinstance(v, list) else v for v in a)
         if key not in strips:
             tag = "%02x%02x%02x" % colour
             def part(name, scale):        # a Blender render of a studio part (rendered at 2x), at scale times the skin's size
@@ -1350,9 +1362,9 @@ def main():
             if kind == "slider":
                 track, = a
                 cw, ch = int(5.6 * PX) + 8, int(4.0 * PX) + 4
-                cap = part("st_cap", 0.66)
+                cap = own if own is not None else part("st_cap", 0.66)
                 fr = [studio.slider(cw, track, ch, f, colour, cap) for f in range(64)]
-                name = "st_slider_%d_%s.png" % (track, tag)
+                name = "st_slider_%d_%s%s.png" % (track, tag, mark)
             elif kind == "knob":
                 dmm, span, centred = a
                 size = int(round(dmm * PX * 0.92))
@@ -1414,7 +1426,7 @@ def main():
             return (f, w, fh, n), (x - w / 2, y - fh / 2)
         if i["kind"] == "slider":
             tp = int(round((i["y1"] - i["y0"] - 6.0) * PX))      # the cap runs from the "0" tick to the "10" tick
-            f, w, fh, n = studio_strip("slider", colour, tp) if colour else slider_strip(tp)
+            f, w, fh, n = studio_strip("slider", colour, tp, t=t) if colour else slider_strip(t, tp)
             return (f, w, fh, n), (x - w / 2, (i["y0"] + 3.0) * PX - (fh - tp) / 2)
         if i["kind"] == "knob":
             span = 120 if i["marks"] and len(i["marks"]) == 5 else 270
@@ -1629,14 +1641,31 @@ def main():
         bottom.append(image("cables lamp", lamp(RED), B_(CABLES_LAMP[0] - CELL_PNG / 2, STRIP_Y + CABLES_LAMP[1] - CELL_PNG / 2, CELL_PNG, CELL_PNG), P["cables"], 2))
         bottom_top.append(button("cables", on, clear_img, P["cables"], B_(CABLES_X, STRIP_Y + 22, CABLES_W, 38), 1, 1))
 
+    def pictured(m):
+        """A module's card with its knobs, faders and switches on it, each at its default: the Modules page's picture (a card a pack
+        drew whole has none of them printed)."""
+        t = m["type"]
+        card_im = Image.open(os.path.join(OUT, arts[t])).convert("RGBA")
+        items = {i["name"]: i for i in CARDS[t][1] if i["kind"] in ("slider", "knob", "switch", "button")}
+        for name, steps, default in m["controls"]:
+            (f, w, fh, n), (wx, wy) = moving_part(t, items[name])
+            v = default / (steps - 1) if steps > 1 else default
+            at = 0 if items[name]["kind"] == "button" else int(round(min(max(v, 0), 1) * (n - 1)))
+            part = Image.open(os.path.join(OUT, f)).convert("RGBA").crop((0, at * fh, w, (at + 1) * fh))
+            layer = Image.new("RGBA", card_im.size, (0, 0, 0, 0))
+            layer.paste(part, (int(round(wx)), int(round(wy))))
+            card_im.alpha_composite(layer)
+        return card_im
+
     # the SETTINGS tab
     settings = settings_tab(P, lamp, len(picker_menu(installed)))
     modules_tab = None
     thumbs = {}
     if PAGED:      # the combined rack's MODULES tab (core/tools/modules_page.py; the plugin side is core/src/modules_ui.h)
         fams = [(f, modules_page.family_colour(f)) for f in modules_page.SERIES_COLOURS]
-        modules_tab = modules_page.tab(P, save, [m["type"] for m in mine], lambda t: os.path.join(OUT, arts[t]), fams)
-        thumbs = {m["type"]: compose_skin.dumps(modules_page.thumb_widget(P, save, m["type"], os.path.join(OUT, arts[m["type"]]), compose_skin.TI)) for m in mine}
+        pictures = {m["type"]: pictured(m) for m in mine}
+        modules_tab = modules_page.tab(P, save, [m["type"] for m in mine], pictures.get, fams)
+        thumbs = {t: compose_skin.dumps(modules_page.thumb_widget(P, save, t, im, compose_skin.TI)) for t, im in pictures.items()}
 
     # cables
     cable_layer = []

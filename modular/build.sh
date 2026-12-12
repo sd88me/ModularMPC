@@ -70,6 +70,10 @@ if [ "$1" = "test" ]; then
 	folder $M && cp -r "$W/." $M/Store/ && python3 $CORE/tests/many_series.py $M/Store/store.json
 	./build/modules_page_test $SO $PWD/$M series > build/series_page_test.log || { grep -v ^PASS build/series_page_test.log; exit 1; }
 	tail -1 build/series_page_test.log
+	# a pack that does not load: listed with why; and filters that match nothing
+	folder $M && mkdir -p $M/Packs && head -c 100 $SO > $M/Packs/broken-native.so
+	./build/modules_page_test $SO $PWD/$M refused > build/refused_page_test.log || { grep -v ^PASS build/refused_page_test.log; exit 1; }
+	tail -1 build/refused_page_test.log
 	# undo and redo of cable changes (the ACTIONS menu's buttons)
 	folder $M
 	g++ -std=c++17 -O1 -I "$SDK/framework" -I src -I $CORE/src tests/undo_test.cpp -o build/undo_test -ldl

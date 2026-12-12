@@ -155,10 +155,10 @@ def bar_strip(w, h):
             _rr(d, (0, 0, max(h, int(w * n / (BAR_FRAMES - 1))), h), h / 2, fill=studio.ACCENT)
     return strip(range(BAR_FRAMES), w, h, one)
 
-def thumb(card_png, box):
+def thumb(card, box):
     """A card's picture fitted in `box` (w, h), its own proportions, on a transparent ground."""
     bw, bh = box
-    im = Image.open(card_png).convert("RGBA")
+    im = card.convert("RGBA")
     k = min(bw / im.width, bh / im.height)
     im = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
     out = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
@@ -212,7 +212,7 @@ def full_list(P, save):
 # ---- the tab ------------------------------------------------------------------------------------------------------------------------
 def tab(P, save, order, card_file, families, ind=None):
     """The tab's widgets. P: parameter name -> handle; save(img, name) -> file name; order: the store's module types in order;
-    card_file(t) -> a path to the module's card picture; families: [(name, colour)] to give the family rows their squares."""
+    card_file(t) -> the module's card picture, with its parts on; families: [(name, colour)] to give the family rows their squares."""
     out = [image("modules", save(background().convert("RGB"), "modules.png"), B_(0, 0, 1280, 628))]
     txt, text2 = hexcol(studio.TEXT), hexcol(studio.MUTED)
     soft = hexcol((214, 214, 218))

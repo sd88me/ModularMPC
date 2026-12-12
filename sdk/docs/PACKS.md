@@ -27,8 +27,8 @@ it has Rack's price: a pack must be built against *exactly* the headers and the 
 | **ABI stamp** | a hash of the module headers (`core/src/cm/module.h`, `registry.h`, `output.h`, `midicv.h`, `midipoly.h`, `cvout.h`, `pack_abi.h`), the compiler's version and its standard library | compiled into the pack's library (`mpk_pack()` returns it); the plugin compares it with its own before using a single module |
 | **Screen stamp** | a hash of the skin tools (`core/tools/make_skin.py` and the files it uses) and the plugin's parameter table | in every `.module.json`; the plugin compares it with `Store/screen.txt` |
 
-A pack that does not match is **left out and says why in the plugin's log** (`modularmpc.log`: "pack x: made for another version of the plugin"), and
-the Modules page offers the matching build for download instead if the catalog has one. So a change to those headers or tools means every pack is built
+A pack that does not match is **left out**. The Modules page lists it as "Pack not loaded" with the reason, the plugin's log (`modularmpc.log`) has
+the detail, and where the catalog has a matching build the page offers to download it. So a change to those headers or tools means every pack is built
 again; that is what the project's CI does, and why the compiler is pinned (`modular/ZIG_VERSION`).
 
 A pack can also not change the plugin's **parameter table** (`make_pack.py` stops if it would): a saved project holds parameters by number.

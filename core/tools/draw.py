@@ -168,6 +168,16 @@ def screw(img, cx, cy, r):
     d.line((cx, cy - r * 0.6, cx, cy + r * 0.6), fill=(40, 40, 42, 255), width=SS * 2)
 
 # ---- moving parts (one frame each, final size) -----------------------------------------------------------------------------
+def print_mask(card):
+    """What is printed on a card a pack drew whole, as a mask: on a dark panel what is light; on a light one, what differs from its own shade."""
+    g = card.convert("L")
+    hist, seen = g.histogram(), 0
+    for shade in range(256):            # the median: the panel's shade, whatever is printed on it
+        seen += hist[shade]
+        if seen * 2 >= g.width * g.height:
+            break
+    return g.point(lambda v: 255 if v > 110 else 0) if shade < 128 else g.point(lambda v: 255 if abs(v - shade) > 45 else 0)
+
 def slider_cap(w, h):
     """The light grey 100M slider cap, seen from the front (w x h px)."""
     im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))

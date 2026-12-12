@@ -1664,6 +1664,7 @@ private:
 				return n;
 			};
 			modules_.say = [this](const std::string &s) { logf("%s", s.c_str()); };
+			modules_.refused = [] { std::lock_guard<std::mutex> l(cm::packs().mu); return cm::packs().refused; };
 			modules_.loadNew = [this, folder = in.folder] {
 				std::lock_guard<std::mutex> l(packsMutex());
 				const size_t before = cm::packs().log.size();

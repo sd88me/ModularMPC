@@ -38,6 +38,10 @@ def moving_frames(t, i, px):
     f = getattr(_OF[t], "moving_frames", None) if t in _OF else None
     return f(t, i, px) if f else None
 
+def slider_cap(t, w, h):
+    f = getattr(_OF[t], "slider_cap", None) if t in _OF else None
+    return f(t, w, h) if f else None
+
 def brand(t):
     return getattr(_OF[t], "SERIES", _OF[t].NAME) if t in _OF else NAME
 

@@ -1,6 +1,6 @@
 // The MODULES page through the plugin: filters and pages, the selected module's detail, the queue and the allowance, and apply writing
 // the skin and rackset.txt. Drives the parameters the page's widgets drive and reads the texts its labels show.
-//   ./build/modules_page_test <plugin .so> <folder with Store/ and Plugin Skins/> [series]
+//   ./build/modules_page_test <plugin .so> <folder with Store/ and Plugin Skins/> [series|refused]
 // With `series` the folder's store has ten series (core/tests/many_series.py): the series list's pages and the two tabs.
 #include <dlfcn.h>
 #include <chrono>
@@ -78,6 +78,26 @@ int main(int argc, char **argv)
 		setInt("md_ftab", 0); sleepMs(300);
 		setInt("md_fam", 0); sleepMs(500);
 		check("All series again", num("md_fdot0") == 0 && text("md_t_page") == all, text("md_t_page"));
+		e->dispatcher(e, effMainsChanged, 0, 0, nullptr, 0);
+		e->dispatcher(e, effClose, 0, 0, nullptr, 0);
+		dlclose(h);
+		std::printf("%s\n", fails ? "FAILED" : "PASSED");
+		return fails ? 1 : 0;
+	}
+	if (argc > 3 && !std::strcmp(argv[3], "refused")) { // the folder holds a cut-off pack library: Packs/broken-native.so
+		check("the note says a pack did not load", text("md_t_note") == "1 pack not loaded", text("md_t_note"));
+		check("it has the first row", text("md_name0") == "broken" && text("md_meta0") == "Pack not loaded", text("md_name0") + " | " + text("md_meta0"));
+		setInt("md_sel", 1); sleepMs(300);
+		check("selected: it says why", text("md_t_title") == "broken" && text("md_t_state") == "Not loaded" && has(text("md_t_text0") + " " + text("md_t_text1"), "cut off"), text("md_t_text0") + " " + text("md_t_text1"));
+		check("nothing to download, so no action", text("md_t_act_txt") == "", text("md_t_act_txt"));
+		tap("md_b_act");
+		check("and the button queues nothing", num("md_pending") == 0);
+		setInt("md_fam", 2); sleepMs(500);
+		check("a series filter hides it", text("md_name0") != "broken", text("md_name0"));
+		for (int ty = 1; ty <= 9 && text("md_name0") != ""; ++ty) { setInt("md_type", ty); sleepMs(400); }
+		check("filters that match nothing say so", text("md_name0") == "" && text("md_t_title") == "Nothing matches" && text("md_t_act_txt") == "" && text("md_t_state") == "", text("md_t_title"));
+		tap("md_b_act");
+		check("and there is nothing to act on", num("md_pending") == 0);
 		e->dispatcher(e, effMainsChanged, 0, 0, nullptr, 0);
 		e->dispatcher(e, effClose, 0, 0, nullptr, 0);
 		dlclose(h);

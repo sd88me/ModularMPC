@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws a pack's cards without Blender, in the plugin's own studio look, to see what you are making.
+"""Draws a pack's cards without Blender, in the plugin's own studio look (or the pack's card_art), to see what you are making.
     python3 sdk/tools/preview_cards.py <pack folder> [card ...]      -> <pack>/build/sdk/cards/<card>.png and cards.png (all, side by side)
 Needs Pillow and the pack's build/modules.txt (sdk/tools/modcheck.py writes it). The plugin's final art is the same layout rendered
 by the maintainers (Blender), so positions and print are exactly what you see here; the knobs, switches, faders, LEDs and buttons, which are
@@ -26,7 +26,9 @@ def main():
     ims = []
     for t in (sys.argv[2:] or list(CARDS)):
         units, items = CARDS[t]
-        im = M.panel_art(t, items, units=units).convert("RGB")
+        own = getattr(M.PACK, "card_art", None)                    # a pack that draws its own cards
+        got = own(t, items, units, M.PX) if own else None
+        im = (got if got is not None else M.panel_art(t, items, units=units)).convert("RGB")
         d = ImageDraw.Draw(im)
         k = M.PX                                                   # px per mm
         ink, red = (150, 150, 160), (210, 60, 60)

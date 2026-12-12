@@ -70,13 +70,13 @@ inline void loadPackLayouts(const std::string &folder)
 			const std::string id = m.at("id").s, type = m.at("type").s;
 			const std::unique_ptr<Module> dsp = makeFromPack(id);
 			if (!dsp) { packs().log.push_back(name + ": no library has " + id); continue; }
-			if (m.at("screen").s != screen) { packs().log.push_back(name + ": made for another version of the screen"); continue; }
+			if (m.at("screen").s != screen) { packs().log.push_back(name + ": made for another version of the screen"); refuseModule(id, "Made for another version of ModularMPC."); continue; }
 			bool taken = false;
 			for (int c = 0; c < lay::kCatalogSize; ++c) taken = taken || id == lay::kCatalog[c].id || type == lay::kCatalog[c].name;
 			for (const lay::Type &t : lay::extras()) taken = taken || id == t.id || type == t.name;
 			if (taken) { packs().log.push_back(name + ": " + type + " is already there"); continue; }
 			const lay::Type t = layoutOf(m, text(type), text(id), text);
-			if (t.halves < 1 || t.halves > 16 || t.numJacks != int(dsp->jacks.size()) || t.numControls != int(dsp->controls.size())) { packs().log.push_back(name + ": the card does not match the module"); continue; }
+			if (t.halves < 1 || t.halves > 16 || t.numJacks != int(dsp->jacks.size()) || t.numControls != int(dsp->controls.size())) { packs().log.push_back(name + ": the card does not match the module"); refuseModule(id, "Its card does not match its module."); continue; }
 			lay::extras().push_back(t);
 			packModuleFiles().push_back(file);
 			seen.insert(file);
