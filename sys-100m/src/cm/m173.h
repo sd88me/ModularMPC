@@ -4,6 +4,8 @@
 // jacks (a..d), each column wired together.
 #pragma once
 
+#include <algorithm>
+
 #include <deque>
 #include <string>
 
@@ -55,7 +57,10 @@ public:
 			const Jack &inv = jacks[size_t(j + kGateInv)];
 			const bool pass = jacks[size_t(j + kGate)].read() > 3.5 || (inv.plugged && inv.read() < 3.5);
 			m_open[g] += m_k * ((pass ? 1.0 : 0.0) - m_open[g]);
-			jacks[size_t(j + kSigOut)].out = opRail(jacks[size_t(j + kSigIn)].read()) * m_open[g];
+			const Jack &in = jacks[size_t(j + kSigIn)]; // polyphonic: as many voices out as come in
+			Jack &o = jacks[size_t(j + kSigOut)];
+			o.channels = std::max(1, in.netChannels());
+			for (int v = 0; v < o.channels; ++v) o.setVoltage(v, opRail(in.readVoice(v)) * m_open[g]);
 			m_flash[g].tick(m_open[g] > 0.5, m_fs);
 		}
 	}

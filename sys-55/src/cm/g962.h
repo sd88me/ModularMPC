@@ -51,7 +51,9 @@ public:
 		for (int s = 0; s < 3; ++s)
 			if (rising(1 + s, jacks[size_t(kTrigIn1 + s)].read() > kOn) | rising(4 + s, c(cButton1 + s) > 0.5)) m_stage = std::min(s, n - 1);
 		if (m_stage >= n) m_stage = 0;
-		jacks[kOut].out = std::max(kFloor, jacks[size_t(kIn1 + m_stage)].read());
+		const Jack &in = jacks[size_t(kIn1 + m_stage)]; // polyphonic: the voices of the input that is on
+		jacks[kOut].channels = std::max(1, in.netChannels());
+		for (int v = 0; v < jacks[kOut].channels; ++v) jacks[kOut].setVoltage(v, std::max(kFloor, in.readVoice(v)));
 		for (int s = 0; s < 3; ++s) jacks[size_t(kTrigOut1 + s)].out = s == m_stage ? kHigh : 0.0;
 	}
 

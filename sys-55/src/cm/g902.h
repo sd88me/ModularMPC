@@ -49,7 +49,7 @@ public:
 	{
 		const double v = c(cFixed) * 6.0 + jacks[kCv1].read() + jacks[kCv2].read() + jacks[kCv3].read();
 		m_gain += m_k * (gainFor(v, c(cResponse) > 0.5) - m_gain); // (a little smoothing: the control path has finite bandwidth)
-		const double y = (jacks[kSig1].read() - jacks[kSig2].read()) * m_gain;
+		const double y = (jacks[kSig1].readSum() - jacks[kSig2].readSum()) * m_gain;
 		jacks[kOut].out = y;
 		jacks[kOutInv].out = -y;
 	}

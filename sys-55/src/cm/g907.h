@@ -44,7 +44,7 @@ public:
 
 	void tick(const Bus &) override
 	{
-		const double x = jacks[kIn].read();
+		const double x = jacks[kIn].readSum(); // (audio: every voice of a polyphonic cable)
 		double y = 0;
 		for (int i = 0; i < 10; ++i) {
 			if (m_s[i] < 0) m_s[i] = c(i);

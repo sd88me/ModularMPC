@@ -70,7 +70,16 @@ A cable carries up to **16 voices** (`Jack::kVoices`). A module that is polyphon
 - sets its outputs' `channels` to that number and writes voice `v` with `setVoltage(v, x)`;
 - treats a mono cable as the same value on every voice.
 
-A mono module reads and writes only voice 0 (`read()`, `.out`). Both are fine; the ATTEN in the template is polyphonic. *(conform checks every voice is finite and bounded.)*
+A mono module (one output voice) must choose for **each input**:
+
+| The input takes | Read it with | What a chord does |
+|---|---|---|
+| audio (a filter, VCA, mixer, effect) | `readSum()` | every note is heard, mixed |
+| a pitch, control, gate or clock voltage | `read()` | the first voice is used (added up, pitches would be nonsense) |
+
+`read()` on an audio input is the easy mistake: it works with a single note and **silently drops every other note of a chord**. It has been made here more than once.
+A module that only passes or scales signals (an attenuator, a switch, a gate) is best made polyphonic: the ATTEN in the template is. With a mono cable `readSum()` is `read()`.
+*(conform checks every voice is finite and bounded, and prints a NOTE with the inputs that hear only voice 1: make sure none of them is audio.)*
 
 ## 5. The card
 

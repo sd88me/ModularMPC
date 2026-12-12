@@ -40,7 +40,7 @@ public:
 	void tick(const Bus &) override
 	{
 		static constexpr double kFall[3] = {0.010, 0.050, 0.250};
-		const double x = std::fabs(jacks[kSig].read());
+		const double x = std::fabs(jacks[kSig].readSum());
 		const double fall = kFall[std::clamp(int(c(cResponse)), 0, 2)];
 		// a peak detector (instant rise, falling with the response time), its peak doubled to peak to peak
 		m_pk = x > m_pk ? x : m_pk * std::exp(-1.0 / (fall * m_fs));

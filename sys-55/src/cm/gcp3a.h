@@ -33,7 +33,7 @@ public:
 			m_s[i] += m_k * (c(i) - m_s[i]);
 		}
 		for (int i = 0; i < 4; ++i)
-			sum += jacks[size_t(kIn1 + i)].read() * audioTaper(m_s[i]);
+			sum += jacks[size_t(kIn1 + i)].readSum() * audioTaper(m_s[i]);
 		sum *= 2.0 * audioTaper(m_s[4]);
 		jacks[kOut].out = sum;
 		jacks[kOutInv].out = -sum;

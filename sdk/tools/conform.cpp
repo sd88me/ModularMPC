@@ -157,6 +157,52 @@ void dump(const std::vector<cm::Entry> &reg)
 	}
 }
 
+// Which inputs hear only the first voice of a polyphonic cable? Right for a pitch or control voltage into a mono module, wrong for audio: the other notes
+// of a chord are lost (use readSum, or readVoice in a polyphonic module). It cannot tell the two apart, so it says what it found: a NOTE, not a warning.
+void polyphony(const cm::Entry &e, double fs)
+{
+	std::string deaf;
+	const size_t jacks = e.make()->jacks.size();
+	for (size_t ji = 0; ji < jacks; ++ji) {
+		bool first = false, second = false;
+		for (int setting = 0; setting < 3 && !second; ++setting) { // (controls as they come, then turned up, with and without the other inputs patched: something may be closed)
+			auto outputs = [&](int voice) {
+				auto m = fresh(e, fs);
+				if (setting)
+					for (cm::Control &c : m->controls) c.value = c.steps > 0 ? c.value : 0.8;
+				Source other;
+				if (setting != 2) patchEverything(*m, other);
+				if (m->jacks[ji].isOutput) return std::vector<double>();
+				Source sig;
+				cm::Jack poly;
+				poly.isOutput = true;
+				poly.channels = 4;
+				m->jacks[ji].plugged = true;
+				m->jacks[ji].net = {&poly};
+				std::vector<double> t;
+				cm::Bus bus;
+				bus.gate = cm::kGate;
+				for (int i = 0; i < 9600; ++i) {
+					other.tick();
+					sig.tick();
+					for (int v = 0; v < 4; ++v) poly.setVoltage(v, v == voice ? sig.jack.out : 0.0);
+					m->tick(bus);
+					if (i % 7 == 0)
+						for (const cm::Jack &j : m->jacks)
+							if (j.isOutput)
+								for (int v = 0; v < std::min(j.channels, 4); ++v) t.push_back(j.voltage(v));
+				}
+				return t;
+			};
+			const std::vector<double> quiet = outputs(-1);
+			first = first || outputs(0) != quiet;
+			second = outputs(1) != quiet;
+		}
+		if (first && !second) deaf += (deaf.empty() ? "" : ", ") + std::string(e.make()->jacks[ji].name);
+	}
+	if (!deaf.empty()) std::printf("NOTE %-10s hears only voice 1 of a polyphonic cable on: %s (right for control voltages; for audio use readSum: CONTRACT 4)\n", e.id, deaf.c_str());
+}
+
 void testEntry(const cm::Entry &e, std::set<std::string> &ids, std::set<std::string> &types)
 {
 	const std::string id = e.id ? e.id : "";
@@ -320,6 +366,8 @@ void testEntry(const cm::Entry &e, std::set<std::string> &ids, std::set<std::str
 		Run ra = runTicks(*a, &sa2, 6000, true), rb = runTicks(*b, &sc, 6000, true);
 		report(ra.trace == rb.trace, id, "prepare() resets everything (a used module equals a new one)");
 	}
+
+	polyphony(e, fs);
 
 	// ---- lamps ------------------------------------------------------------------------------------------------------------------
 	{

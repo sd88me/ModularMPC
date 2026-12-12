@@ -63,7 +63,7 @@ public:
 			const int j = n * kJacks, k = n * kControls;
 			double sig = 0, cv = potCurrent(15.0, m_c.lin(k + cGain), 100e3, 150e3);
 			for (int i = 0; i < 3; ++i) {
-				sig += potCurrent(jacks[size_t(j + kSig1 + i)].read(), m_c.log(k + cSig1 + i), 100e3, 180e3);
+				sig += potCurrent(jacks[size_t(j + kSig1 + i)].readSum(), m_c.log(k + cSig1 + i), 100e3, 180e3);
 				cv += potCurrent(jacks[size_t(j + kMod1 + i)].read(), m_c.lin(k + cMod1 + i), 100e3, 100e3);
 			}
 			const double high = m_a[n].tick(sig, cv, c(k + cCurve) > 0.5);

@@ -377,6 +377,8 @@ def main():
             elif line.startswith("WARN"):
                 warns += 1
                 print(line)
+            elif line.startswith("NOTE"):
+                print(line)
         print(lines[-1] if lines else "conform printed nothing")
         if r.returncode == 0:
             ok("behaviour: conform passed")

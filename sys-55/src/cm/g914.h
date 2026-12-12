@@ -41,7 +41,7 @@ public:
 
 	void tick(const Bus &) override
 	{
-		const double x = jacks[kIn].read();
+		const double x = jacks[kIn].readSum() + 1e-18; // (audio: every voice of a polyphonic cable; the offset keeps the filters off denormals in silence)
 		for (int i = 0; i < kBands + 2; ++i) {
 			if (m_s[i] < 0) m_s[i] = c(i);
 			m_s[i] += m_k * (c(i) - m_s[i]);

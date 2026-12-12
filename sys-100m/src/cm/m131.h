@@ -54,7 +54,7 @@ public:
 		m_c.tick(controls);
 		double busR = 0, busL = 0; // currents into IC1A / IC2A
 		for (int ch = 0; ch < 4; ++ch) {
-			const double v = jacks[size_t(kIn1 + ch)].read();
+			const double v = jacks[size_t(kIn1 + ch)].readSum();
 			if (v == 0)
 				continue;
 			const double vol = m_c.lin(cVol1 + ch);

@@ -48,7 +48,7 @@ public:
 
 	void tick(const Bus &) override
 	{
-		if (std::fabs(jacks[kAudio].read()) > threshold(c(cSens))) m_hold = int(0.005 * m_fs);
+		if (std::fabs(jacks[kAudio].readSum()) > threshold(c(cSens))) m_hold = int(0.005 * m_fs);
 		else if (m_hold > 0) --m_hold;
 		jacks[kTrigA].out = jacks[kTrigB].out = m_hold > 0 ? kHigh : 0.0;
 		for (int n = 0; n < 2; ++n) {

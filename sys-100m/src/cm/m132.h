@@ -4,6 +4,8 @@
 // (IC3 / IC4, trimmed to +-10 V) across the +10 V and -10 V sliders (100k B), buffered: +10V and -10V outputs (0..+10, 0..-10 V).
 #pragma once
 
+#include <algorithm>
+
 #include <deque>
 #include <string>
 
@@ -55,14 +57,19 @@ public:
 		m_c.tick(controls);
 		for (int n = 0; n < m_n; ++n) {
 			const int j = n * kJacks, k = n * kControls;
-			double i = 0;
-			for (int in = 0; in < 4; ++in) {
-				const double normal = in == 2 ? kRef : in == 3 ? -kRef : 0.0;
-				i += potCurrent(jacks[size_t(j + kIn1 + in)].read(normal), m_c.lin(k + cIn1 + in), 100e3, 100e3);
+			int voices = 1; // polyphonic: each voice is mixed by itself (it is as often pitch voltages as audio)
+			for (int in = 0; in < 4; ++in) voices = std::max(voices, jacks[size_t(j + kIn1 + in)].netChannels());
+			for (int o : {kInv1, kInv2, kNon1, kNon2}) jacks[size_t(j + o)].channels = voices;
+			for (int v = 0; v < voices; ++v) {
+				double i = 0;
+				for (int in = 0; in < 4; ++in) {
+					const double normal = in == 2 ? kRef : in == 3 ? -kRef : 0.0;
+					i += potCurrent(jacks[size_t(j + kIn1 + in)].readVoice(v, normal), m_c.lin(k + cIn1 + in), 100e3, 100e3);
+				}
+				const double inv = rail(-100e3 * i), non = rail(-inv);
+				for (int o : {kInv1, kInv2}) jacks[size_t(j + o)].setVoltage(v, inv);
+				for (int o : {kNon1, kNon2}) jacks[size_t(j + o)].setVoltage(v, non);
 			}
-			const double inv = rail(-100e3 * i), non = rail(-inv);
-			jacks[size_t(j + kInv1)].out = jacks[size_t(j + kInv2)].out = inv;
-			jacks[size_t(j + kNon1)].out = jacks[size_t(j + kNon2)].out = non;
 		}
 		if (m_n == 2) {
 			jacks[kPlus10].out = kRef * m_c.lin(cPlus10);

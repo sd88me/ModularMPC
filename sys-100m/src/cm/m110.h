@@ -83,15 +83,15 @@ public:
 		jacks[kVcoOut].out = vco;
 
 		// ---- VCF
-		const double sig = potCurrent(jacks[kVcfIn1].read(vco), m_c.log(cVcfIn1), 100e3, 100e3) +
-		                   potCurrent(jacks[kVcfIn2].read(), m_c.log(cVcfIn2), 100e3, 100e3);
+		const double sig = potCurrent(jacks[kVcfIn1].readSum(vco), m_c.log(cVcfIn1), 100e3, 100e3) +
+		                   potCurrent(jacks[kVcfIn2].readSum(), m_c.log(cVcfIn2), 100e3, 100e3);
 		const double iCut = potCurrent(jacks[kVcfMod1].read(bus.cv), m_c.lin(cVcfMod1), 100e3, 100e3) +
 		                    potCurrent(jacks[kVcfMod2].read(), m_c.lin(cVcfMod2), 100e3, 100e3) + potCurrent(15.0, m_c.lin(cCutoff), 100e3, 150e3);
 		const double vcf = m_vcf.tick(sig, iCut, m_c.lin(cRes));
 
 		// ---- VCA
-		const double isig = potCurrent(jacks[kVcaIn1].read(vcf), m_c.log(cVcaIn1), 100e3, 180e3) +
-		                    potCurrent(jacks[kVcaIn2].read(), m_c.log(cVcaIn2), 100e3, 180e3);
+		const double isig = potCurrent(jacks[kVcaIn1].readSum(vcf), m_c.log(cVcaIn1), 100e3, 180e3) +
+		                    potCurrent(jacks[kVcaIn2].readSum(), m_c.log(cVcaIn2), 100e3, 180e3);
 		const double norm1 = jacks[kVcfMod2].read();
 		const double icv = potCurrent(jacks[kVcaMod1].read(norm1), m_c.lin(cVcaMod1), 100e3, 100e3) +
 		                   potCurrent(jacks[kVcaMod2].read(), m_c.lin(cVcaMod2), 100e3, 100e3) + potCurrent(15.0, m_c.lin(cGain), 100e3, 150e3);

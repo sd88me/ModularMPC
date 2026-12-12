@@ -46,7 +46,7 @@ public:
 	void tick(const Bus &) override
 	{
 		m_c.tick(controls);
-		const double x = jacks[kIn].read();
+		const double x = jacks[kIn].readSum();
 		double y = x;
 		if (c(cEq) > 0.5) {
 			static constexpr double lo[4] = {20, 100, 500, 2000};

@@ -63,7 +63,7 @@ public:
 			const int j = n * kJacks, k = n * kControls;
 			double sig = 0;
 			for (int i = 0; i < 3; ++i)
-				sig += potCurrent(jacks[size_t(j + kSig1 + i)].read(), m_c.log(k + cSig1 + i), 100e3, 100e3);
+				sig += potCurrent(jacks[size_t(j + kSig1 + i)].readSum(), m_c.log(k + cSig1 + i), 100e3, 100e3);
 			const double cut = potCurrent(jacks[size_t(j + kMod1)].read(bus.cv), m_c.lin(k + cMod1), 100e3, 100e3) +
 			                   potCurrent(jacks[size_t(j + kMod2)].read(), m_c.lin(k + cMod2), 100e3, 100e3) +
 			                   potCurrent(jacks[size_t(j + kMod3)].read(), m_c.lin(k + cMod3), 100e3, 100e3) +

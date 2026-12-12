@@ -93,7 +93,7 @@ public:
 
 		// ---- phase shifter
 		{
-			const double x = jacks[kPsIn].read();
+			const double x = jacks[kPsIn].readSum();
 			const double cv = jacks[kPsCv].read(lfoA) * m_c.lin(cPsIntensity);
 			const double ctl = std::clamp(m_c.lin(cPsFreq) + cv * (1.0 / 100e3) / (15.0 / 560e3), -0.2, 1.2); // 1 V via 100k = 0.373 of the slider's span (15 V via 560k)
 			const double hz = 200.0 * std::pow(40.0, ctl);
@@ -111,7 +111,7 @@ public:
 
 		// ---- audio delay
 		{
-			const double x = jacks[kDlIn].read();
+			const double x = jacks[kDlIn].readSum();
 			const double cv = jacks[kDlCv].read(lfoA) * m_c.lin(cDlIntensity);
 			const double ctl = std::clamp(m_c.lin(cDlTime) + cv / 10.0, 0.0, 1.0);
 			const double ms = 0.5 * std::pow(14.0, ctl); // 0.5 .. 7 ms

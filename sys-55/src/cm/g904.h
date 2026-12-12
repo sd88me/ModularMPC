@@ -57,7 +57,7 @@ public:
 		const double fc = std::min(poleHz(int(c(cRange)), std::clamp(volts, -12.0, 12.0), m_hp), 0.40 * m_fs);
 		const double g = 1 - std::exp(-2 * M_PI * fc / m_fs);
 		const double k = 4.0 * (c(cRegen) * 10.0) / 7.5; // (the knob is 0 .. 10 on the panel)
-		const double in = std::clamp(jacks[kIn].read(), -30.0, 30.0) * 0.2; // 5 V = 1 in the ladder
+		const double in = std::clamp(jacks[kIn].readSum(), -30.0, 30.0) * 0.2; // 5 V = 1 in the ladder
 		double y;
 		if (!m_hp) {
 			const double u = sat(in - k * m_last);

@@ -8,7 +8,7 @@ Needs a **plugin rebuild**. Owner's items, then ours:
 2. **Modules page and picker: room for more series.** The page shows "All" and four series, and there are now exactly four (SYS-100M, BASICS, 900 Series, 200 SERIES): a fifth would be reachable
    only under All (`NFAM`, `kFam`). Agreed: the left panel gets two tabs, Series and Type, each the full height with Prev / Next when it does not fit, both filters
    working together; the picker's series chips page the same way. New parameters go last.
-3. **Randomise** (user request; design agreed 2026-12-12). In the Actions menu: Amount (0 to 100 %), a Randomise button, whole rack or the module with the Q-Links, "Include tuning" (off), Undo.
+3. **Randomise** (user request; design agreed 2026-12-12). In the Actions menu: Amount (0 to 100 %), two buttons, **Randomise patch** and **Randomise module** (the one with the Q-Links), "Include tuning" (off), Undo.
    How VCV does it (read in the source): Rack's own Randomize (`Module::onRandomize`, `ParamQuantity::randomize`) gives every bounded parameter a new uniform value, a switch any of its positions;
    no amount; one undo step; a parameter opts out with `randomizeEnabled = false` (Fundamental does so for most CV-amount knobs, push buttons and a few modes). stoermelder STRIP does the same
    for a row of modules with an include / exclude list and a trigger input. VCV Router's AMNT knob is the model for an amount. No Rack module was found that has both.
