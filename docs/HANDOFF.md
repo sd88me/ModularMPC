@@ -1,8 +1,8 @@
-# ModularMPC: plan and handoff (updated 2026-12-09, after beta 3)
+# ModularMPC: plan and handoff (updated 2026-12-13, after 1.0.0)
 
 Start here to resume ModularMPC work. SYS-100M's own state and history: [`sys-100m/docs/HANDOFF.md`](../sys-100m/docs/HANDOFF.md).
 
-## Next release (planned 2026-12-12; nothing of it built yet)
+## Release 1.0.0 (planned 2026-12-12, released 2026-12-13)
 Needs a **plugin rebuild**. Owner's items, then ours:
 1. **Out of beta: 1.0.0** (agreed): version, README, website, `release.sh` (zip name, INSTALL.txt), release notes.
 2. **Modules page and picker: room for more series.** The page shows "All" and four series, and there are now exactly four (SYS-100M, BASICS, 900 Series, 200 SERIES): a fifth would be reachable
@@ -20,7 +20,7 @@ Needs a **plugin rebuild**. Owner's items, then ours:
 5. **Polyphonic cables into mono audio inputs**: find every module that hears only voice 1 (a `conform` check), then `readSum` where it is audio.
 6. From the contributor test: say on the Modules page why a pack is refused; Q-Link numbers on light panels; knobs in the module pictures; a slider-cap hook; guide sections on polyphony, own panels, own repo.
    (Those in the skin tools change the screen stamp: do them in this release, CI then rebuilds the community packs.)
-**State of branch `release-1.0` (local, not pushed), 2026-12-12:**
+**What was done (branch `release-1.0`, now in `master`):**
 - Item 5 (polyphonic cables) done and tested: mono output of all 38 modules is bit-identical; `conform` prints a NOTE; contract and guide updated. Also fixed: the 914 ran 25 times slower in silence.
 - Item 3 (Randomise) done and tested on the PC: `core/src/randomise.h` (rule, `core/tests/randomise_test.cpp`), marks in the modules (`tuningControls`, `keepControls`, `keepAllControls`; hosted VCV modules use
   `randomizeEnabled`), `randomise()` and undo in `rack_plugin.h`, the menu section in `actions_menu.py`, plugin test `modular/tests/randomise_menu_test.cpp`; both tests are in `modular/build.sh test`, which passes.
@@ -32,12 +32,11 @@ Needs a **plugin rebuild**. Owner's items, then ours:
   library refused whole is now closed so a download over it takes without a restart); filters that match nothing say so; Q-Link numbers on light cards (`draw.print_mask`); the page's module pictures carry
   their knobs, faders and switches; a pack's `slider_cap` hook; `preview_cards.py` draws `card_art`; guide sections on polyphony, own panels and own repo (its registry recipe was run with the 200 SERIES repo).
   The screen stamp changed again, so CI must rebuild the community packs at release. The 200 SERIES can drop its Q-Link workaround (`card_art` in its `tools/pack.py`) once that release is out.
-- Item 1 (1.0.0) prepared (2026-12-12): plugin.json, READMEs, website text, `release.sh` (no "beta"; it now makes the catalog's `-mpc-sdk.zip` too), `docs/RELEASE_NOTES_1.0.0.md`. **Nothing is released.**
+- **1.0.0 released 2026-12-13** (Item 1): `master` and tag `v1.0.0` pushed; GitHub release with both zips and `SHA256SUMS`; CI built the 200 SERIES for it; website published; every pack of the release verified downloadable.
+  Still to do: the owner's word on sound and use, then add 1.0.0 to `tested.json`; launch posts (`docs/LAUNCH.md` has only the beta ones); confirm the OpenMPC catalog picked the release up.
 - **MPC's picture cache** (Live III, 2026-12-12/13): one ModularMPC with 48 types holds 1044 MB in `/var/volatile/tmp/filmstrips` (a 3.9 GB RAM disk). Removing the plugin frees 222 MB; re-adding reuses the rest, so it does not grow. Restarting MPC
   (`systemctl restart acvs`) leaves the files behind: after a day of installs the disk was full and the Modules page's chips drew blank; a power cycle empties it. So a development-device problem. Not measured: Apply and re-skin.
 - **1.0.0 installed on the Live III** (2026-12-13; the release zip's files with the two downloaded packs rebuilt): loads, the Modules page shows all 48 types and every pack, factory presets got their library path. Sound and the owner's own try: still to do.
-- **To release, in order** (each outward step needs the owner's OK): (screenshots of the Actions menu and Modules page retaken 2026-12-13) merge `release-1.0` into `master` and push; tag `v1.0.0` and publish the GitHub release
-  with both zips and `SHA256SUMS`; let CI rebuild the community packs; then `docs/site/publish.sh` (its download link 404s until the release exists); after the owner's try, add 1.0.0 to `tested.json`.
 - A change of ABI stamp makes downloaded packs (BASICS EXTRA, 200 SERIES) unusable until rebuilt: for a device test build them with `core/tools/build_registry.py` and lay their `folder/` over the plugin's.
 
 Done 2026-12-12: the 200 SERIES, first community pack, merged and live; merging a registry change publishes it (`.github/workflows/publish.yml`, `docs/PACKS.md`).
