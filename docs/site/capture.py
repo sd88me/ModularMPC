@@ -41,11 +41,11 @@ def s_picked():     # a jack picked: the free jacks of the other direction ring 
 def s_probe():      # a jack picked: the probe panel
     tap(*SINE); time.sleep(1.2); shot("probe", (400, 0, 480, 100)); tap(*SINE)
 def s_actions():
-    tap(*ACTIONS, 1.5); shot("actions", (860, 250, 420, 378)); tap(*ACTIONS)
+    tap(*ACTIONS, 1.5); shot("actions", (860, 40, 420, 588)); tap(*ACTIONS)
 def s_settings():   tap(*TAB["settings"], 2.0); tap(778, 211, 1.5); shot("settings")
 def s_factory():    tap(*TAB["settings"], 1.5); tap(868, 211, 1.5); shot("settings-factory"); tap(778, 211)
 def s_modules():    tap(*TAB["modules"], 2.5); shot("modules")
-def s_filtered():   tap(*TAB["modules"], 1.5); tap(120, 464, 1.0); tap(140, 356, 1.5); tap(500, 330, 1.5); shot("modules-filtered"); tap(140, 233, 1.0)
+def s_filtered():   tap(*TAB["modules"], 1.5); tap(122, 408, 3.0); tap(426, 330, 3.0); shot("modules-filtered"); tap(111, 276, 1.5)    # 900 Series, the 904A; back to All series
 
 def load_factory(row, pages):
     """Settings > Factory > the list's page `pages` (0 = first), row `row` (0-7), Load, back to RACK."""
