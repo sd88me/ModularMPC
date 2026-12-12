@@ -35,8 +35,9 @@ Needs a **plugin rebuild**. Owner's items, then ours:
 - Item 1 (1.0.0) prepared (2026-12-12): plugin.json, READMEs, website text, `release.sh` (no "beta"; it now makes the catalog's `-mpc-sdk.zip` too), `docs/RELEASE_NOTES_1.0.0.md`. **Nothing is released.**
 - **MPC's picture cache** (Live III, 2026-12-12/13): one ModularMPC with 48 types holds 1044 MB in `/var/volatile/tmp/filmstrips` (a 3.9 GB RAM disk). Removing the plugin frees 222 MB; re-adding reuses the rest, so it does not grow. Restarting MPC
   (`systemctl restart acvs`) leaves the files behind: after a day of installs the disk was full and the Modules page's chips drew blank; a power cycle empties it. So a development-device problem. Not measured: Apply and re-skin.
+- **1.0.0 installed on the Live III** (2026-12-13; the release zip's files with the two downloaded packs rebuilt): loads, the Modules page shows all 48 types and every pack, factory presets got their library path. Sound and the owner's own try: still to do.
 - **To release, in order** (each outward step needs the owner's OK): (screenshots of the Actions menu and Modules page retaken 2026-12-13) merge `release-1.0` into `master` and push; tag `v1.0.0` and publish the GitHub release
-  with both zips and `SHA256SUMS`; let CI rebuild the community packs; then `docs/site/publish.sh` (its download link 404s until the release exists); after a device check, add 1.0.0 to `tested.json`.
+  with both zips and `SHA256SUMS`; let CI rebuild the community packs; then `docs/site/publish.sh` (its download link 404s until the release exists); after the owner's try, add 1.0.0 to `tested.json`.
 - A change of ABI stamp makes downloaded packs (BASICS EXTRA, 200 SERIES) unusable until rebuilt: for a device test build them with `core/tools/build_registry.py` and lay their `folder/` over the plugin's.
 
 Done 2026-12-12: the 200 SERIES, first community pack, merged and live; merging a registry change publishes it (`.github/workflows/publish.yml`, `docs/PACKS.md`).
