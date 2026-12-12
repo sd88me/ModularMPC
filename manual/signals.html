@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signals between modules - ModularMPC</title><link rel="stylesheet" href="../style.css"></head><body><header class="site"><div><a class="brand" href="../">ModularMPC</a><nav><a href="../features.html">Features</a><a href="../modules/">Modules</a><a href="../manual/" class="on">Manual</a><a href="../sdk.html">Build</a></nav></div></header><main><p><a href="./">&larr; Manual</a></p><h1>Signals between modules</h1>
+<p class="lead">A cable carries volts. A module puts out what its original did and reads its inputs the way its original did, so nothing is rescaled where series meet.</p>
+<table style="border-collapse:collapse;width:100%">
+<tr><th align="left">Signal</th><th align="left">Convention</th></tr>
+<tr><td>Audio</td><td>about plus or minus 5 V; 10 V peaks are fine</td></tr>
+<tr><td>Pitch</td><td>1 V per octave</td></tr>
+<tr><td>Gates</td><td>high above about 1 V; sources give 5 V or more</td></tr>
+<tr><td>Triggers</td><td>a short gate</td></tr>
+<tr><td>Modulation</td><td>0 to 5 V, or plus or minus 5 V, as each module documents</td></tr>
+</table>
+<h2>Where 0 V is</h2>
+<p>The series disagree about which note is 0 V. The older hardware-style series put it at C2; the open-source series puts it at C4. Within a series everything agrees, but a keyboard of one series playing the oscillators of the other would be two octaves out.</p>
+<p>Each MIDI keyboard module has a <b>Reference</b> switch, C2 or C4. It starts at its own series' value. Set it to match the oscillators you are playing.</p>
+<figure><img src="../img/cards/sysm100-midi-cv.jpg" alt="The MIDI-CV card" loading="lazy" style="max-height:520px"><figcaption>The MIDI-CV card: the 0 V switch (C2 or C4) beside the Porta knob. In ModularMPC it starts at C4.</figcaption></figure>
+</main><footer>ModularMPC: a modular synthesizer for MPC. A community project under OpenMPC. <a href="https://github.com/open-mpc/modularmpc">GitHub</a>. Not affiliated with or endorsed by Akai or Roland.</footer></body></html>

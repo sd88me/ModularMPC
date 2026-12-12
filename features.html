@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Features - ModularMPC</title><link rel="stylesheet" href="style.css"></head><body><header class="site"><div><a class="brand" href="./">ModularMPC</a><nav><a href="features.html" class="on">Features</a><a href="modules/">Modules</a><a href="manual/">Manual</a><a href="sdk.html">Build</a></nav></div></header><main><h1>Features</h1>
+<p class="lead">What the rack does, and how you work it on the touchscreen. Everything here was recorded on an MPC Live III; <a href="#interface">jump to the interface</a>.</p>
+
+<h2>Mixed series in one rack</h2>
+<p>Modules from different systems sit side by side and patch together. Every series keeps its own levels and its own look; cables carry real volts, so a patch
+behaves as it would with the hardware side by side.</p>
+<figure><img src="img/shots/rack.png" alt="A 900 Series voice: MIDI-CV, the 921 oscillator, 904A filter, 911 envelope and 902 amplifier, with the rack bar and the output below." loading="lazy"><figcaption>A 900 Series voice: MIDI-CV, the 921 oscillator, 904A filter, 911 envelope and 902 amplifier, with the rack bar and the output below.</figcaption></figure><figure><img src="img/shots/rack-sys100m.png" alt="A SYS-100M voice: MIDI-CV and the 110 card (oscillator, filter and amplifier on one panel)." loading="lazy"><figcaption>A SYS-100M voice: MIDI-CV and the 110 card (oscillator, filter and amplifier on one panel).</figcaption></figure>
+<h2>Add the modules you want</h2>
+<p>The Modules page lists every module with its full name, description, controls and jacks. Queue installs and removals and re-skin once. Up to 64 module types are
+installed at a time; the page shows how many are left.</p>
+<h2>Presets and Q-Links</h2>
+<p>Save and load whole racks, and start from the factory presets. The sixteen Q-Links follow the module you touch, with numbered badges on the controls they turn.</p>
+<h2>Polyphonic cables</h2>
+<p>A cable can carry up to sixteen voices, so one patch plays chords. The oscillator, filter, envelope and amplifier of the open-source series are polyphonic.</p>
+
+<h2 id="interface">The interface</h2>
+<p>Everything is done by touch on the MPC's screen. The plugin has three tabs, and the rack tab is where you play and patch. Each interaction below is a short recording of the real thing.</p>
+<figure><img src="img/shots/patched-rack.png" alt="A finished 900 Series voice in Patch Mode: the mixer, filter, amplifier and envelope, wired with numbered cables in four colours." loading="lazy"><figcaption>A finished 900 Series voice in Patch Mode: the mixer, filter, amplifier and envelope, wired with numbered cables in four colours.</figcaption></figure><ul>
+<li><a href="#tabs">The three tabs</a></li>
+<li><a href="#build">Building a voice</a></li>
+<li><a href="#scroll">Scrolling the rack</a></li>
+<li><a href="#add">Adding a module</a></li>
+<li><a href="#drag">Making a cable by dragging</a></li>
+<li><a href="#tap">Making a cable by tapping, and where it can go</a></li>
+<li><a href="#probe">Reading a jack</a></li>
+<li><a href="#patchmode">Patch Mode</a></li>
+<li><a href="#actions">Undo, redo and the Actions menu</a></li>
+<li><a href="#controls">Turning controls and the Q-Links</a></li>
+<li><a href="#presets">Presets</a></li>
+<li><a href="#modulespage">The Modules page</a></li>
+</ul>
+
+<h3 id="tabs">The three tabs</h3>
+<p><b>RACK</b> is the instrument: modules, cables and the bottom row. <b>SETTINGS</b> holds the rack's options and your presets. <b>MODULES</b> is where you choose which module types are installed. Tap a tab name along the bottom of the screen to switch.</p>
+<figure><img src="img/shots/tour.gif" alt="The three tabs: RACK, SETTINGS and MODULES." loading="lazy"><figcaption>The three tabs: RACK, SETTINGS and MODULES.</figcaption></figure>
+
+<h3 id="build">Building a voice</h3>
+<p>Start from an empty rack: add modules from the picker, patch them, and the voice is ready to play. This is the whole path for a 900 Series voice, sped up to the interesting parts: oscillators and a mixer in, two cables dragged between them, then the filter, amplifier and envelope added.</p>
+<figure><img src="img/shots/build-voice.gif" alt="From an empty rack to a patched 900 Series voice." loading="lazy"><figcaption>From an empty rack to a patched 900 Series voice.</figcaption></figure>
+<h3 id="scroll">Scrolling the rack</h3>
+<p>The rack is a row of module places and only a few show at a time. There are three ways to move along it.</p>
+<ul>
+<li><b>The arrow buttons</b> in the rack bar at the bottom move the rack one module at a time. The strip between them is a map of the whole rack; tap a cell to jump there.</li>
+<li><b>Swipe on bare panel.</b> Put a finger on any part of a panel that is not a knob, fader or jack and drag; the rack slides with it.</li>
+<li><b>Drag a cable to the edge.</b> While you hold a plug, move your finger toward the left or right edge of the screen. Gold markers show the edge zones, and the rack scrolls under the cable until you let go, so a cable can cross the whole rack in one move.</li>
+</ul>
+<figure><img src="img/shots/scroll-swipe.gif" alt="Swiping on bare panel slides the rack across." loading="lazy"><figcaption>Swiping on bare panel slides the rack across.</figcaption></figure><figure><img src="img/shots/scroll-edge.gif" alt="Dragging a cable toward the screen edge: the rack runs under it until the plug is dropped." loading="lazy"><figcaption>Dragging a cable toward the screen edge: the rack runs under it until the plug is dropped.</figcaption></figure><p>Past the last module are empty places, each with an ADD MODULE bar, and the cables run behind them. Wide cards, such as the sequential controller, scroll the same way.</p>
+<figure><img src="img/shots/scroll.gif" alt="Scrolling to the end of the rack: the empty places wait for modules." loading="lazy"><figcaption>Scrolling to the end of the rack: the empty places wait for modules.</figcaption></figure><figure><img src="img/shots/scroll-wide.gif" alt="A wide card scrolled across: the sequential controller's two rows of steps." loading="lazy"><figcaption>A wide card scrolled across: the sequential controller's two rows of steps.</figcaption></figure>
+<h3 id="add">Adding a module</h3>
+<p>Tap an empty place and the module picker opens. The first row of chips filters by series (All and each installed series; with more than fit, the <b>&lt;</b> and <b>&gt;</b> chips go to the next ones), the second by type (oscillators, filters, amplifiers and so on). Each tile shows the module's model, name, description and width; where a series offers more than one size, the tile has a button for each (for example a dual or a single). The first tile, EMPTY, leaves the place empty. Next pages through the tiles, and the cross closes the picker.</p>
+<figure><img src="img/shots/add-module.gif" alt="Tap an empty place, switch series, pick a module: a 900 Series envelope joins SYS-100M modules." loading="lazy"><figcaption>Tap an empty place, switch series, pick a module: a 900 Series envelope joins SYS-100M modules.</figcaption></figure>
+
+<h3 id="drag">Making a cable by dragging</h3>
+<p>Touch a jack and drag: a plug follows your finger and the cable is drawn while you hold it. Let go on another jack to connect. An output goes to an input; an input can take several cables, and an output can feed several inputs. Touch a plug that is already in a jack and drag it to move that end; drop it on empty panel to remove the cable.</p>
+<figure><img src="img/shots/drag-cable.gif" alt="Dragging plugs between a SYS-100M filter and amplifier and a 900 Series envelope." loading="lazy"><figcaption>Dragging plugs between a SYS-100M filter and amplifier and a 900 Series envelope.</figcaption></figure>
+
+<h3 id="tap">Making a cable by tapping, and where it can go</h3>
+<p>You can also tap one jack and then another. Tapping a jack picks it, and every free jack of the other direction is ringed in the colour the new cable will have, so you can see where it can go. Cables take their colours in turn and each end carries the same number, which makes a cable easy to follow across the rack. Dragging and tapping work together by default; Settings can limit the rack to one of them.</p>
+<figure><img src="img/shots/patching-picked.png" alt="A jack picked: its free destinations are ringed in the new cable's colour, and the panel at the top reads the jack." loading="lazy"><figcaption>A jack picked: its free destinations are ringed in the new cable's colour, and the panel at the top reads the jack.</figcaption></figure>
+
+<h3 id="probe">Reading a jack</h3>
+<p>While a jack is picked, a panel at the top names it and reads its voltage live, with the range it has swung through. Pick one jack at a time to watch an oscillator, an envelope or an LFO move; tap the same jack again to let go.</p>
+<figure><img src="img/shots/probe.gif" alt="Picking jacks one at a time: the panel names the jack and shows its voltage as it moves." loading="lazy"><figcaption>Picking jacks one at a time: the panel names the jack and shows its voltage as it moves.</figcaption></figure>
+
+<h3 id="patchmode">Patch Mode</h3>
+<p>Patch Mode locks the controls and dims the panels except for the jacks and their labels, so you can reach every jack without turning a knob by accident. Every cable is drawn in full, and a banner reminds you the controls are locked. Switch it on from the Actions menu; tap bare panel to play with the controls again.</p>
+<figure><img src="img/shots/patch-mode.gif" alt="Patch Mode on a mixed rack: switch it on from Actions, tap jacks to make a blue and a long green cable across three modules." loading="lazy"><figcaption>Patch Mode on a mixed rack: switch it on from Actions, tap jacks to make a blue and a long green cable across three modules.</figcaption></figure>
+
+<h3 id="actions">Undo, redo and the Actions menu</h3>
+<p>The Actions button at the bottom right opens a menu with the Patch mode switch, Undo, Redo, Bypass and Randomise. Undo and Redo step back and forward through your cable changes (adding, moving, removing and Clear) and your Randomise presses, and are greyed when there is nothing to step to. Bypass switches off the module you last touched: it costs nothing while it is off and its column says so. Randomise moves the knobs and switches of the whole patch, or of that module, by as much as you set; it leaves cables and the output level alone, and oscillator tuning too unless you include it. The last line shows how much of the audio time the plugin is using, and how much of it the selected module takes.</p>
+<figure><img src="img/shots/actions.png" alt="The Actions menu: Patch mode, Undo, Redo, Bypass, Randomise and the CPU reading." loading="lazy" style="max-width:420px"><figcaption>The Actions menu: Patch mode, Undo, Redo, Bypass, Randomise and the CPU reading.</figcaption></figure>
+
+<h3 id="controls">Turning controls and the Q-Links</h3>
+<p>Knobs, faders and switches are touched directly on the card. Touching a module also hands the MPC's sixteen Q-Links to it, so you can turn its main controls with the hardware knobs; numbered badges on the card show which Q-Link turns which control. The badges can be switched off in Settings. While you turn a Q-Link the MPC shows the values of the four it is giving the module, on the right of the screen.</p>
+<figure><img src="img/shots/controls.gif" alt="Touching the mixer's knobs; the MPC's overlay shows the four Q-Link values." loading="lazy"><figcaption>Touching the mixer's knobs; the MPC's overlay shows the four Q-Link values.</figcaption></figure>
+
+<h3 id="presets">Presets</h3>
+<p>The SETTINGS tab lists presets in two views: User, the racks you saved, and Factory, the ones that ship with the plugin. Pick one and press Load. In your own list, Fav floats a preset to the top, Delete removes it, and Save preset opens a naming keyboard.</p>
+<figure><img src="img/shots/settings-factory.png" alt="SETTINGS: rack options on the left; presets on the right, with the Factory view selected." loading="lazy"><figcaption>SETTINGS: rack options on the left; presets on the right, with the Factory view selected.</figcaption></figure>
+
+<h3 id="modulespage">The Modules page</h3>
+<p>Filter by series, by type or by state, tap a module to see its card, controls and jacks, and queue installs and removals. A bar at the top shows how many of the 64 module types are in use. Apply and re-skin makes your changes take effect: re-add the plugin on its track afterwards.</p>
+<figure><img src="img/shots/modules.png" alt="The Modules page: series and types on the left, the list in the middle, the selected module on the right." loading="lazy"><figcaption>The Modules page: series and types on the left, the list in the middle, the selected module on the right.</figcaption></figure><figure><img src="img/shots/modules-filtered.png" alt="Filtered to one series, with a module selected." loading="lazy"><figcaption>Filtered to one series, with a module selected.</figcaption></figure></main><footer>ModularMPC: a modular synthesizer for MPC. A community project under OpenMPC. <a href="https://github.com/open-mpc/modularmpc">GitHub</a>. Not affiliated with or endorsed by Akai or Roland.</footer></body></html>

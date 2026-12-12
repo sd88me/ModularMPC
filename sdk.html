@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Build modules - ModularMPC</title><link rel="stylesheet" href="style.css"></head><body><header class="site"><div><a class="brand" href="./">ModularMPC</a><nav><a href="features.html">Features</a><a href="modules/">Modules</a><a href="manual/">Manual</a><a href="sdk.html" class="on">Build</a></nav></div></header><main><h1>Build modules for ModularMPC</h1>
+<p class="lead">A kit for writing your own modules, checking that they behave like every other module in the rack, and sending them in. You do not need an MPC to write, check or preview one.</p>
+
+<h2>What is in it</h2>
+<ul>
+<li><b>A template pack</b> with two working modules (an attenuverter and an LFO) that you copy under your series' name.</li>
+<li><b>The contract</b>: the electrical standard, what a saved patch holds, what a module may cost, how a card is laid out, which licences are taken.</li>
+<li><b>A checker</b> that builds your pack against the real core and tests every module: names and limits, safe and repeatable output, reset, sample rates, polyphony, cost, the card against the engine, the Q-Link layout, and the saved-state lock.</li>
+<li><b>Guides</b>: the contract, how packs work and are published, how to make a module cheap, and what the device taught us about screens, the host and audio.</li>
+<li><b>A card preview</b> that draws your layout in the plugin's own look, with the knobs and switches outlined at their real size.</li>
+</ul>
+
+<h2>A module is four small things</h2>
+<table class="t">
+<tr><td><b>Engine</b></td><td>a C++ class: its jacks (volts in and out), its controls (0 to 1, or switch positions) and <code>tick()</code>, one sample of the circuit</td></tr>
+<tr><td><b>Card</b></td><td>its face, in millimetres: where each jack, knob, switch, lamp and label sits</td></tr>
+<tr><td><b>Q-Links</b></td><td>which controls the MPC's sixteen Q-Link knobs take when the card is touched</td></tr>
+<tr><td><b>Entry</b></td><td>one line: id, name, categories, one-line description</td></tr>
+</table>
+<figure><img src="img/shots/sdk-cards.png" alt="The two template cards in the preview" loading="lazy"><figcaption>The template's two cards as the preview draws them: print and jacks as built, the knobs, the switch and the lamp as outlines.</figcaption></figure>
+
+<h2>Start in three commands</h2>
+<pre>sdk/tools/new_pack.sh my-pack "MY SERIES" "Your name"
+python3 sdk/tools/modcheck.py my-pack --update-lock
+python3 sdk/tools/preview_cards.py my-pack
+python3 sdk/tools/render_module.py my-pack my.filter out.wav --in SIG=saw:110   # hear it</pre>
+<p>The check prints one line per rule. This is the template's:</p>
+<pre>ok   manifest: EXAMPLE by Your name or handle, AGPL-3.0-only
+ok   compiles against the core (-Wall -Wextra)
+conform: 2 modules, 68 checks passed, 0 warnings, 0 failures
+ok   ids and type names do not clash with the catalogue (46 modules)
+ok   every card matches its module: jacks, controls and lamps by name
+ok   card geometry: spacing, edges, Q-Link strip, sizes
+ok   Q-Link layouts: names exist, rows of four
+ok   print audit: no parts on parts, nothing off the edge
+ok   modules.lock: nothing a saved patch holds has changed</pre>
+
+<h2>What keeps every contributor's modules consistent</h2>
+<p>Modules from different people share one rack, so they have to agree on the things a patch depends on. These are the rules, and what enforces each.</p>
+<table class="t">
+<tr><td><b>One electrical standard</b></td><td>Audio about ±5 V, pitch 1 V per octave with 0 V at C4, gates high above 1.5 V, outputs inside ±15 V, never NaN or infinity, an unpatched input reads its normal. <i>Tested: finite and bounded with nothing patched, with ±5 V on every input and with ±12 V.</i></td></tr>
+<tr><td><b>Patches keep loading</b></td><td>A saved patch holds the module's id, its width, and every knob and cable by its <i>order</i>. So ids never change, jacks and controls are only ever appended, widths never change, and a change to how a module sounds is a new id. <i>Enforced by <code>modules.lock</code>: a change that would break a saved patch fails the check.</i></td></tr>
+<tr><td><b>The same sound each time</b></td><td>Seeded noise, no clocks, no changing statics, and <code>prepare()</code> resets everything. <i>Tested: two identical modules give identical signals; a used module equals a new one.</i></td></tr>
+<tr><td><b>Any sample rate</b></td><td>Coefficients come from the rate you are given. <i>Tested at 44.1, 96 and 192 kHz.</i></td></tr>
+<tr><td><b>A rack that still runs</b></td><td>No allocation or locks in the audio path; under 5 % of a core per module on the PC (a warning over 1 %); silence after a burst costs no more than ten times the burst, so denormals cannot creep in. <i>Measured per module.</i></td></tr>
+<tr><td><b>Polyphony</b></td><td>A cable carries up to 16 voices; a polyphonic module follows its input's voice count, a mono one reads voice 0. <i>Every voice is checked.</i></td></tr>
+<tr><td><b>Cards that look and work alike</b></td><td>Jacks 15 mm apart, with outputs told apart from inputs (most cards put outputs on a plate at the top and inputs along the bottom, which is a good default, not a rule); nothing but the header under the top edge (that strip gives the card its Q-Links); knobs and text big enough for a finger; every jack, control and lamp on the card by the engine's own name. <i>Checked, with the print audit.</i></td></tr>
+<tr><td><b>Names that are ours to use</b></td><td>No trademarks or logos, no copied manufacturer art or text, licences the project can take and every piece of third-party code listed. <i>Licence and listing checked; names and art reviewed by a person.</i></td></tr>
+</table>
+<p>A hardware recreation that keeps the original panel's tight spacing says so in its manifest and gets warnings for spacing instead of failures. The SYS-100M pack, 21 modules of that kind, passes the whole check this way.</p>
+
+<h2>What the check cannot judge</h2>
+<p>Whether a module sounds right, behaves like what it models, or has a panel anyone can read. That is for a reviewer and for trying it on a device. Every pull request says how the sound was judged.</p>
+
+<h2>Make it cheap, prove nothing changed</h2>
+<pre>python3 sdk/tools/perf.py my-pack cost                 # ns a tick and % of a core at 96 kHz
+python3 sdk/tools/perf.py my-pack save before.txt      # a checksum of every output sample, bit for bit
+python3 sdk/tools/perf.py my-pack check before.txt     # after an optimisation: "identical", or what changed</pre>
+<p>The kit's performance guide says what we learned doing this to our own modules on the MPC Live III: two filter banks and a mixer became four to ten times cheaper with every sample of their sound unchanged, because their knob curves were being worked out on every sample instead of when a knob moves. It also lists what a module may cost, what the rack's guards cost, and the things we measured and decided against.</p>
+
+<h2>After you send it</h2>
+<p>You do not send a binary. You send a repository and a commit; the project's build makes the pack from that source with the plugin's own headers and a pinned compiler, runs the check, and a maintainer reads it, listens to it and tries it on an MPC Live III. Then it is published with its SHA-256, and the Modules page offers it for download: no plugin release needed. After that your <code>modules.lock</code> guards it for good. A pack runs inside the MPC, which is why it is built from source by the project and never taken as a program from its author. Open-source VCV Rack modules can be hosted without rewriting their code; their licence is listed with the pack, and the panels are drawn fresh (VCV's panel art cannot be used).</p>
+<p>Modules in a pack cost exactly what built-in modules cost: the pack hands the rack real modules built against the same headers, with no translation layer. If a pack was built for another version of the plugin it is refused, with the reason in the plugin's log.</p>
+
+<h2>Contributing</h2>
+<p>The kit is ready to use. The checker passes the template and all of the System-100M series, and it catches the mistakes that matter: a divide by zero, an output past 30 V, a phase that is not reset, a reordered control, a changed card width, a clashing id, an unusable licence. Fork <a href="https://github.com/open-mpc/modularmpc">the repository</a>, build your pack with the commands above and open a pull request. The rules are the same for everyone.</p>
+<p class="muted">You can render a module's audio to a WAV file and hear it without an MPC. SYS-100M and the 900 Series are packs that ship with the plugin, and the Modules page downloads further packs.</p>
+</main><footer>ModularMPC: a modular synthesizer for MPC. A community project under OpenMPC. <a href="https://github.com/open-mpc/modularmpc">GitHub</a>. Not affiliated with or endorsed by Akai or Roland.</footer></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Modules page - ModularMPC</title><link rel="stylesheet" href="../style.css"></head><body><header class="site"><div><a class="brand" href="../">ModularMPC</a><nav><a href="../features.html">Features</a><a href="../modules/">Modules</a><a href="../manual/" class="on">Manual</a><a href="../sdk.html">Build</a></nav></div></header><main><p><a href="./">&larr; Manual</a></p><h1>The Modules page</h1>
+<p class="lead">Choose which module types the rack carries, up to 64 at a time. Fewer types make the plugin load and switch pages faster.</p>
+<h2>Browsing</h2>
+<ul>
+<li>The list shows each module as its model number and name, for example <i>110 - VCO, VCF and VCA</i>, with its series, type and width underneath. Common abbreviations (VCO, VCF, VCA, LFO, CV) keep names short; the full names are on the module pages of this site.</li>
+<li>The chips above the list filter by state: All, Installed, Available, In rack (types your current rack uses) and Queued (changes waiting).</li>
+<li>The panel on the left filters by series and by type, on two tabs. Both filters work together, and a dot on a tab says that its filter is on. With more series than fit, <i>Prev</i> and <i>Next</i> under the list page through them.</li>
+<li>Tap a module to see it on the right: a picture of the card, its full name and a sentence about it, its controls, inputs and outputs, how many are in your rack, and its size.</li>
+</ul>
+<p>Tap <i>Controls</i>, <i>Inputs</i> or <i>Outputs</i> under a module's description to read the full list. <i>More</i> turns the page of a long one, and <i>Close</i> goes back.</p>
+<h2>Downloading more modules</h2>
+<p>Series that are not in your plugin folder appear in the list as <i>Not downloaded</i>, with the size of the download. The first time you use the page in a session it asks this project's website what is on offer for your version of the plugin; nothing is sent about you, and nothing is changed until you tap <b>Download</b>.</p>
+<ol>
+<li>Select a module that is not downloaded and tap <b>Download</b>. The whole series it belongs to comes down: the plugin checks its size and its SHA-256 against the published catalog, and discards it if either is wrong.</li>
+<li>Its modules are queued for installing. Look through them, cancel any you do not want, then <b>Apply and re-skin</b> as below.</li>
+</ol>
+<p>A downloaded pack is a program that runs inside the MPC, so packs are only built by the project, from source that has been read. SYS-100M and the 900 Series come with the plugin the same way; you can remove them and download them again.</p>
+<p>A pack that is in the plugin folder but cannot be used, such as one built for an earlier version, is listed at the top as <i>Pack not loaded</i>. Select it to read why; where this project has a build for your version, tap <b>Download</b>.</p>
+<h2>The allowance</h2>
+<p>At the top: how many of the 64 types are installed, the bar, and how many are free. Counting is by type, not by module in the rack: five oscillators cost one. Installing past the limit is refused.</p>
+<h2>Installing and removing</h2>
+<ol>
+<li>Select a module and tap <b>Install</b> or <b>Remove</b>. Nothing changes yet: the module joins the queue, and its row shows a mark.</li>
+<li>Tap again to cancel a queued change (<b>Cancel</b> or <b>Keep</b>), or <b>Clear queue</b> to drop them all.</li>
+<li>Tap <b>Apply and re-skin</b>. The plugin writes its new skin once for all the changes.</li>
+<li>Remove ModularMPC from its track and add it again, so MPC reads the new skin.</li>
+</ol>
+<p>A saved patch that uses a module you removed still loads: the card shows as missing, keeps its place and its settings, and works again when you install the module.</p>
+<figure><img src="../img/shots/modules.png" alt="The Modules page: series and types on the left, the list in the middle, the selected module on the right." loading="lazy"><figcaption>The Modules page: series and types on the left, the list in the middle, the selected module on the right.</figcaption></figure><figure><img src="../img/shots/modules-filtered.png" alt="Filtered to the 900 Series, with the 904A low pass filter selected." loading="lazy"><figcaption>Filtered to the 900 Series, with the 904A low pass filter selected.</figcaption></figure>
+</main><footer>ModularMPC: a modular synthesizer for MPC. A community project under OpenMPC. <a href="https://github.com/open-mpc/modularmpc">GitHub</a>. Not affiliated with or endorsed by Akai or Roland.</footer></body></html>
