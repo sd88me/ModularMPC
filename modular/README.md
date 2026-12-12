@@ -28,7 +28,7 @@ against the plugin's headers, so it costs nothing extra; how they are built, che
 The plugin is in `build/stage/pack/build/OpenMPC - VST - ModularMPC/`. Licences: AGPL-3.0; the BASICS modules' code is GPL-3.0
 (see [`../basics`](../basics/README.md)).
 
-Modules are installed and removed on the Modules page (Apply and re-skin); packs that are not in the folder are downloaded there. The Actions menu has Undo, Redo, Patch mode and Bypass
+Modules are installed and removed on the Modules page (Apply and re-skin); packs that are not in the folder are downloaded there. The Actions menu has Undo, Redo, Patch mode, Randomise and Bypass
 (of the module with the Q-Links), and shows the share of the CPU of the whole plugin and of that module.
 
 `./build.sh prepare` stops before the SDK build (what the packs' CI needs). `./build.sh test` also builds and tests the packs, the download and the damaged-file cases.

@@ -60,6 +60,7 @@ Things to know (each is in CONTRACT.md):
 - **`prepare(fs)` resets everything**, including phases and filter memories. The check proves it.
 - **Time-based modules** (LFO, envelopes, delays, filters): compute coefficients from `fs` in `prepare()`, not from constants. Look at `lfo.h`.
 - **Polyphony** (up to 16 voices on a cable): `readVoice(v)`, `netChannels()`, `channels`, `setVoltage(v, x)`. See `atten.h` (section 4). **A mono module reads its audio inputs with `readSum()`**, or chords lose all notes but one (`read()` is for control voltages): CONTRACT 4.
+- **Randomise** moves every knob and switch. Mark an oscillator's pitch and range with `tuningControls`, and what must stay put (a run switch, an output's level) with `keepControls`: CONTRACT 7.
 - **Noise**: take randomness from a seeded generator initialised in `seed()`/`prepare()`, never `rand()`, so two loads of a patch sound alike.
 - **The keyboard bus** (`bus.cv`, `bus.gate`, `bus.trig`) is the case's keyboard connection; most modules ignore it.
 

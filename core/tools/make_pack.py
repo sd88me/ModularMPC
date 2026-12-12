@@ -65,6 +65,8 @@ def rack_sources(meta, pack, work):
         path = os.path.normpath(os.path.join(rack, f))
         if not path.startswith(rack + os.sep):
             sys.exit("pack.json: rack_sources must be inside Rack: %s" % f)
+        if os.path.join(STAGE, "rk_rack_%s" % os.path.basename(f)) in shim:     # the plugin's own stage has it already (twice does not link)
+            continue
         open(one, "w").write(('extern "C" {\n#include "%s"\n}\n' if f.endswith(".c") else '#include "%s"\n') % path)
         shim.append(one)
     return wraps + shim, ["-I", STAGE, "-w"]

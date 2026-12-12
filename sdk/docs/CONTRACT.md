@@ -106,7 +106,7 @@ A card is the module's face: a Python layout in **millimetres** from the card's 
 - **Open-source VCV Rack modules** can be hosted (`core/src/cm/hosted.h`, as BASICS does for VCV Fundamental): the module's code unchanged, a thin wrapper naming its parameters, inputs and outputs, a card of your own. Its licence goes in `third_party`. Lights and state kept outside parameters are not hosted.
 - **Fonts and images** you add must be redistributable, with their licence beside them.
 
-## 7. Bypass
+## 7. Bypass and Randomise
 
 A module can be **bypassed** from the Actions menu (the one with the Q-Links): the rack does not run it, so it costs nothing, and the screen marks it "BYPASSED".
 What a bypassed module does to the signals is yours to say, once, in the constructor:
@@ -117,6 +117,18 @@ through("SIGNAL IN", "SIGNAL OUT");     // this input is copied to this output (
 
 Say it for a module whose job is to change a signal in place (a filter, an amplifier, an effect): bypassed, it passes the signal on. Leave it out for a generator or a
 sequencer: bypassed, it is silent. Names must be the engine's jack names; a route to a jack that is not there is refused. The bypass is saved with the patch.
+
+**Randomise** (the same menu) gives the knobs and switches of the patch, or of one module, new places. It moves **every control except push buttons** unless you say otherwise,
+by name, in the constructor after the controls are added:
+
+```cpp
+tuningControls({"RANGE", "PITCH"});  // an oscillator's pitch and range: moved only if the user ticks "Include tuning"
+keepControls({"RUN", "VOLUME"});     // never moved: a run switch, an output's level, a test tone, a port's set-up
+keepAllControls();                   // none of them (a module that is all set-up, such as a keyboard)
+```
+
+Only oscillators have tuning: a filter's cutoff or an LFO's rate is an ordinary control. A hosted VCV module keeps what its author marked with `randomizeEnabled = false`;
+name its tuning with `->tuned({"FREQ"})` on the new `Hosted` (`basics/rack/vco.cpp`).
 
 ## 8. Saved data: what a module keeps that is not a knob
 

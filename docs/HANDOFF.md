@@ -22,9 +22,10 @@ Needs a **plugin rebuild**. Owner's items, then ours:
    (Those in the skin tools change the screen stamp: do them in this release, CI then rebuilds the community packs.)
 **State of branch `release-1.0` (local, not pushed), 2026-12-12:**
 - Item 5 (polyphonic cables) done and tested: mono output of all 38 modules is bit-identical; `conform` prints a NOTE; contract and guide updated. Also fixed: the 914 ran 25 times slower in silence.
-- Item 3 (Randomise) written: `core/src/randomise.h` (rule, tested by `core/tests/randomise_test.cpp`), marks in the modules (`tuningControls`, `keepControls`, `keepAllControls`; hosted VCV modules use
-  `randomizeEnabled`), `randomise()` and undo in `rack_plugin.h`, the menu section in `actions_menu.py`. It compiles; **still to do**: run `modular/build.sh test` to the end, look at the menu
-  (`core/tools/preview_skin.py`), a plugin test of patch / module / tuning / undo, the SDK guide (the marks), try it on the Live III.
+- Item 3 (Randomise) done and tested on the PC: `core/src/randomise.h` (rule, `core/tests/randomise_test.cpp`), marks in the modules (`tuningControls`, `keepControls`, `keepAllControls`; hosted VCV modules use
+  `randomizeEnabled`), `randomise()` and undo in `rack_plugin.h`, the menu section in `actions_menu.py`, plugin test `modular/tests/randomise_menu_test.cpp`; both tests are in `modular/build.sh test`, which passes.
+  Menu checked in the offline preview; SDK contract (7), guide, manual, features page and README updated. **Still to do:** try it on the Live III; a new screenshot of the Actions menu (`actions.png`) for the site.
+- Fixed on the way: the BASICS EXTRA pack did not link since `80ab044` (`LightInfo.cpp` compiled twice); `make_pack.py` now skips a Rack file the plugin's stage has already.
 - Not started: items 1, 2 and 6. Nothing is on the device, nothing is released.
 
 Done 2026-12-12: the 200 SERIES, first community pack, merged and live; merging a registry change publishes it (`.github/workflows/publish.yml`, `docs/PACKS.md`).

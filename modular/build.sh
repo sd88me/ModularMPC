@@ -71,6 +71,12 @@ if [ "$1" = "test" ]; then
 	g++ -std=c++17 -O1 -I "$SDK/framework" -I src -I $CORE/src tests/undo_test.cpp -o build/undo_test -ldl
 	./build/undo_test $SO $PWD/$M > build/undo_test.log || { grep -v ^PASS build/undo_test.log; exit 1; }
 	tail -1 build/undo_test.log
+	# Randomise: the rule, then the menu's buttons on the plugin
+	g++ -std=c++17 -O2 -I $CORE/src $CORE/tests/randomise_test.cpp -o build/randomise_test && ./build/randomise_test > build/randomise_test.log || { grep -v ^PASS build/randomise_test.log; exit 1; }
+	folder $M
+	g++ -std=c++17 -O1 -I "$SDK/framework" -I src -I $CORE/src tests/randomise_menu_test.cpp -o build/randomise_menu_test -ldl
+	./build/randomise_menu_test $SO $PWD/$M > build/randomise_menu_test.log || { grep -v ^PASS build/randomise_menu_test.log; exit 1; }
+	tail -1 build/randomise_menu_test.log
 	# starred presets
 	g++ -std=c++17 -O1 -I $CORE/src $CORE/tests/preset_fav_test.cpp -o build/preset_fav_test && ./build/preset_fav_test > build/preset_fav_test.log || { grep -v ^PASS build/preset_fav_test.log; exit 1; }
 	tail -1 build/preset_fav_test.log
