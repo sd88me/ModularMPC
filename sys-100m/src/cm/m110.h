@@ -54,6 +54,7 @@ public:
 		addControl("VCF MOD 2", 0);
 		addControl("VCA MOD 1", 0);
 		addControl("VCA MOD 2", 0);
+		tuningControls({"RANGE", "PITCH"});
 	}
 	const char *type() const override { return "110"; }
 

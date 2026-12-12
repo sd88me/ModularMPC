@@ -34,6 +34,7 @@ public:
 		addControl("MASTER VOLUME", 0.8);
 		addControl("STANDARD OSC", kOscOff, 4);
 		addControl("MIXING LEVEL", 0);
+		keepControls({"MASTER VOLUME", "STANDARD OSC", "MIXING LEVEL"}); // (the output's level and the tuning tone)
 	}
 	const char *type() const override { return "131"; }
 

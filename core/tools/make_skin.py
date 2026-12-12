@@ -194,6 +194,7 @@ def full_params(types):
     P += [("md_list", "int", (0, 3, 0)), ("md_b_more", "bool", 0), ("md_l_page", "int", (0, 1023, 0))] + [("md_l%d" % i, "int", (0, 1023, 0)) for i in range(20)] + [("md_l_many", "bool", 0)]
     if PAGED:      # bypass: the Actions menu's switch and row name, and each column's "BYPASSED"
         P += [("act_bypass", "bool", 0), ("act_t_bypass", "int", (0, 1023, 0))] + [("v%d_byp" % k, "bool", 0) for k in range(COLS)]
+        P += actions_menu.random_parameters()
     return P
 
 # ---- art ----------------------------------------------------------------------------------------------------------------------
@@ -1619,7 +1620,7 @@ def main():
         bottom.append(image("actions cap", off, B_(CABLES_X, STRIP_Y + 14, CABLES_W, 38)))
         bottom_top.append(button("actions", on, clear_img, P["act_open"], B_(CABLES_X, STRIP_Y + 14, CABLES_W, 38), 1, 1))
         bottom_top += actions_menu.probe_widgets(P, save)
-        bottom_top += actions_menu.widgets(P, save, CABLES_X + CABLES_W, STRIP_Y)
+        bottom_top += actions_menu.widgets(P, save, CABLES_X + CABLES_W, STRIP_Y, control, strip_def)
     else:
         on, off = cap_files("cables", "cables", "PATCH", size=14)
         bottom.append(image("cables cap", off, B_(CABLES_X, STRIP_Y + 22, CABLES_W, 38)))
@@ -1726,7 +1727,7 @@ def main():
                  "p0_000x", "h0_00x", "ui_open", "pview", "kb_open", "kb_name", "pr_sel", "pr_src", "pr_info", "pr_row0", "pr_prev", "kb_k00", "qnums", "pk_view", "pk_pick", "locked", "tg00ax",
                  "md_sel", "md_show", "md_fam", "md_type", "md_b_prev", "md_t_allow", "md_name0", "md_meta0", "md_state0", "md_tcol0", "md_fname0", "md_fcnt0",
                  "md_fcol0", "md_tcnt0", "md_bar", "md_thumb", "md_pending",
-                 "clear_mods", "cable_col", "clear_arm", "md_list", "md_b_more", "md_l_page", "md_l0", "md_l_many", "act_open", "act_b_undo", "act_b_redo", "act_undo_ok", "act_redo_ok", "probe_open", "probe_t1", "probe_t2", "probe_t3", "probe_t4", "act_t_cpu", "act_bypass", "act_t_bypass", "v0_byp"):
+                 "clear_mods", "cable_col", "clear_arm", "md_list", "md_b_more", "md_l_page", "md_l0", "md_l_many", "act_open", "act_b_undo", "act_b_redo", "act_undo_ok", "act_redo_ok", "probe_open", "probe_t1", "probe_t2", "probe_t3", "probe_t4", "act_t_cpu", "act_bypass", "act_t_bypass", "v0_byp", "rnd_amt", "rnd_b_patch", "rnd_b_module", "rnd_tune"):
         h.append("constexpr int k_%s = %d;" % (name, pid.get(name, -1)))
     h += ["constexpr int kSlotStride = %d, kViewStride = %d;" % (pid["s01_module"] - pid["s00_module"], pid["v1_module"] - pid["v0_module"]),
           "constexpr int kViewJackOffset = %d, kViewLampOffset = %d, kViewLamps = %d;" % (pid["v0_j01"] - pid["v0_module"], pid["v0_l1"] - pid["v0_module"], NLAMP), "} // namespace prm", ""]

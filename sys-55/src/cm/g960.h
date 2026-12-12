@@ -46,6 +46,7 @@ public:
 		addControl("CLOCK RANGE", 2, 5);
 		addControl("TIMING", 0, 2);
 		addControl("RUN", 0, 2);
+		keepControls({"RUN"});
 		addLamps({"STEP 1", "STEP 2", "STEP 3", "STEP 4", "STEP 5", "STEP 6", "STEP 7", "STEP 8"});
 	}
 	const char *type() const override { return "960"; }

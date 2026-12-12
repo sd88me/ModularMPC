@@ -28,6 +28,7 @@ public:
 			addControl(port[i], 0, kPorts + 1);
 		for (int i = 0; i < kChannels; ++i)
 			addControl(mode[i], kCv, 3);
+		keepAllControls();
 	}
 	const char *type() const override { return "CV OUT"; }
 	int oversample() const override { return 0; }

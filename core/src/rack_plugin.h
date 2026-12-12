@@ -20,6 +20,7 @@
 #include "cv_port.h"
 #include "layout.h"
 #include "params.h"
+#include "randomise.h"
 #include "preset_ui.h"
 #include "pack_modules.h"
 #include "modules_ui.h"
@@ -177,6 +178,7 @@ public:
 			default: p = mpc::floatParam(d.id, d.id, 0.f, 1.f, 0.f, "", 3); break;
 			}
 			if (i == prm::k_out_level) p = mpc::floatParam(d.id, "Output Level", 0.f, 1.f, 0.9f, "", 3);
+			if (prm::k_rnd_amt >= 0 && i == prm::k_rnd_amt) p = mpc::floatParam(d.id, "Randomise Amount", 0.f, 1.f, 0.25f, "", 3);
 			if (i >= prm::k_q01 && i < prm::k_q01 + lay::kQ)
 				p = mpc::floatParam(d.id, ("Q-Link " + std::to_string(i - prm::k_q01 + 1)).c_str(), 0.f, 1.f, 0.f, "", 3);
 			const bool slotControl = i > prm::k_s00_module && i < prm::k_v0_module && (i - prm::k_s00_module) % prm::kSlotStride != 0;
@@ -238,6 +240,10 @@ public:
 			if (getBool(index)) (index == prm::k_act_b_undo ? undoTaps_ : redoTaps_).fetch_add(1);
 			return;
 		}
+		if (prm::k_rnd_b_patch >= 0 && (index == prm::k_rnd_b_patch || index == prm::k_rnd_b_module)) { // Randomise: counted
+			if (getBool(index)) (index == prm::k_rnd_b_patch ? rndPatchTaps_ : rndModuleTaps_).fetch_add(1);
+			return;
+		}
 		if (index == prm::k_clear) { // counted too: the button lets go the moment it is touched
 			if (getBool(index)) clearTaps_.fetch_add(1);
 			return;
@@ -262,6 +268,7 @@ public:
 
 	bool formatValue(int index, float plain, std::string &out) override
 	{
+		if (prm::k_rnd_amt >= 0 && index == prm::k_rnd_amt) { out = std::to_string(int(std::lround(plain * 100))) + " %"; return true; }
 		if (index >= prm::k_q01 && index < prm::k_q01 + lay::kQ) {
 			const int t = qType_[index - prm::k_q01].load(), c = qCtl_[index - prm::k_q01].load();
 			if (t <= 0 || c < 0) { out = "-"; return true; }
@@ -1053,8 +1060,9 @@ private:
 		g_.swipeX = g_.x;
 		step(by);
 	}
-	// ---- undo and redo of cable changes (the ACTIONS menu): the cable list as it was before each change, 50 deep, not saved ------------
-	struct Hist { std::vector<Cable> cables; int nextColour; };
+	// ---- undo and redo (the ACTIONS menu): the cables as they were before each change, and the controls a Randomise moved; 50 deep, not saved ----
+	struct Moved { int slot, ctl; float value; std::string id; }; // a control, where it was, and the module it was on
+	struct Hist { std::vector<Cable> cables; int nextColour; std::vector<Moved> controls; };
 	static bool sameCables(std::vector<Cable> a, std::vector<Cable> b)
 	{
 		auto key = [](const Cable &x, const Cable &y) { return x.a != y.a ? x.a < y.a : x.b < y.b; };
@@ -1067,18 +1075,23 @@ private:
 	}
 	void remember() // patchMu_ held: before a change to the cables
 	{
-		undo_.push_back({cables_, nextColour_});
+		undo_.push_back({cables_, nextColour_, {}});
 		if (undo_.size() > 50) undo_.erase(undo_.begin());
 		redo_.clear();
 	}
 	void forgetHistory() { undo_.clear(); redo_.clear(); } // patchMu_ held: the rack changed under the cables
-	void stepHistory(bool undo)
+	bool stepHistory(bool undo) // true: it put controls back (a Randomise), not cables
 	{
+		std::vector<Moved> put;
+		{
 		std::lock_guard<std::mutex> l(patchMu_);
 		auto &from = undo ? undo_ : redo_;
 		auto &to = undo ? redo_ : undo_;
-		if (from.empty()) return;
-		to.push_back({cables_, nextColour_});
+		if (from.empty()) return false;
+		put = from.back().controls;
+		std::vector<Moved> now = put;
+		for (Moved &m : now) m.value = get(slotControlParam(m.slot, m.ctl));
+		to.push_back({cables_, nextColour_, now});
 		cables_ = from.back().cables;
 		nextColour_ = from.back().nextColour;
 		from.pop_back();
@@ -1086,6 +1099,36 @@ private:
 		far_.clear();
 		cablesDirty_.store(true);
 		logf("%s", undo ? "undo" : "redo");
+		}
+		for (const Moved &m : put)
+			if (slotId_[size_t(m.slot)] == m.id) setControl(m.slot, m.ctl, m.value, -1);
+		return !put.empty();
+	}
+	// New places for the controls of the whole patch, or of one slot (randomise.h says how far). Left alone: push buttons, what a module marks (cm::Control::random),
+	// tuning unless it is included, and the bottom row's LEVEL. One step of the history.
+	void randomise(int only)
+	{
+		const double amount = get(prm::k_rnd_amt);
+		const bool tuning = getBool(prm::k_rnd_tune);
+		std::vector<Moved> moved;
+		for (int s = 0; s < NS; ++s) {
+			const TypeInfo *ti = only < 0 || s == only ? info(s) : nullptr;
+			const cm::Module *m = ti ? rack_.get(s) : nullptr;
+			if (!m) continue;
+			for (int c = 0; c < int(ti->steps.size()) && c < int(m->controls.size()); ++c) {
+				const cm::Control::Random mark = m->controls[size_t(c)].random;
+				if (isButton(s, c) || mark == cm::Control::kKeep || (mark == cm::Control::kTuning && !tuning)) continue;
+				const float now = get(slotControlParam(s, c)), next = float(cm::randomised(now, amount, ti->steps[size_t(c)], rng_));
+				if (next == now) continue;
+				moved.push_back({s, c, now, slotId_[size_t(s)]});
+				setControl(s, c, next, -1);
+			}
+		}
+		logf("randomise %s: %d controls, %d %%", only < 0 ? "patch" : "module", int(moved.size()), int(std::lround(amount * 100)));
+		if (moved.empty()) return;
+		std::lock_guard<std::mutex> l(patchMu_);
+		remember();
+		undo_.back().controls = std::move(moved);
 	}
 	void connect(int a, int b, int colour, int num = 0, bool record = true) // patchMu_ held
 	{
@@ -1402,8 +1445,10 @@ private:
 			lastStep_[d] = now;
 			step(d ? 1 : -1);
 		}
-		if (undoTaps_.exchange(0)) { stepHistory(true); closeActions(); }
-		if (redoTaps_.exchange(0)) { stepHistory(false); closeActions(); }
+		if (undoTaps_.exchange(0) && !stepHistory(true)) closeActions(); // (after a Randomise the menu stays, to try again)
+		if (redoTaps_.exchange(0) && !stepHistory(false)) closeActions();
+		if (rndPatchTaps_.exchange(0)) randomise(-1);
+		if (rndModuleTaps_.exchange(0) && info(focusSlot_)) randomise(focusSlot_);
 		if (clearTaps_.exchange(0)) {
 			std::lock_guard<std::mutex> l(patchMu_);
 			if (!cables_.empty()) remember();
@@ -2059,7 +2104,8 @@ private:
 	std::atomic<int> qType_[lay::kQ] = {}, qCtl_[lay::kQ] = {}, prevTaps_{0}, nextTaps_{0};
 	std::atomic<bool> namesDirty_{false}, resync_{false};
 	std::atomic<unsigned> lamps_[NS] = {};
-	std::atomic<int> clearTaps_{0}, clearModsTaps_{0}, undoTaps_{0}, redoTaps_{0};
+	std::atomic<int> clearTaps_{0}, clearModsTaps_{0}, undoTaps_{0}, redoTaps_{0}, rndPatchTaps_{0}, rndModuleTaps_{0};
+	std::mt19937_64 rng_{std::random_device{}() ^ uint64_t(std::chrono::steady_clock::now().time_since_epoch().count())}; // Randomise's: never the same twice
 	static constexpr long long kClearArmMs = 4000;
 	long long clearArmedAt_ = 0;   // (worker thread) Clear modules was tapped once
 	std::thread::id workerId_;

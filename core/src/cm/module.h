@@ -72,6 +72,8 @@ struct Control {
 	const char *name = "";
 	double value = 0;  // sliders / knobs 0..1; switches: position 0..steps-1
 	int steps = 0;     // 0 = continuous
+	enum Random : unsigned char { kFree, kTuning, kKeep };
+	Random random = kFree; // what Randomise may do with it: anything; only if the user includes tuning; nothing
 };
 
 // The case's keyboard bus (the 190 / 191J DIN bus).
@@ -151,6 +153,11 @@ protected:
 	void addIn(const char *n) { jacks.push_back({n, false, 0, false, {}}); }
 	void addOut(const char *n) { jacks.push_back({n, true, 0, false, {}}); }
 	void addControl(const char *n, double v, int steps = 0) { controls.push_back({n, v, steps}); }
+	// Randomise (the Actions menu) moves every control but push buttons, unless the module says otherwise, by name, after adding them:
+	void tuningControls(std::initializer_list<const char *> n) { for (const char *s : n) mark(s, Control::kTuning); } // an oscillator's pitch and range
+	void keepControls(std::initializer_list<const char *> n) { for (const char *s : n) mark(s, Control::kKeep); }     // a run switch, a port's set-up, a test tone
+	void keepAllControls() { for (Control &k : controls) k.random = Control::kKeep; }
+	void mark(const std::string &n, Control::Random r) { const int i = control(n); if (i >= 0) controls[size_t(i)].random = r; }
 	void addLamps(std::initializer_list<const char *> n) { lampNames.insert(lampNames.end(), n); }
 	double c(int i) const { return controls[size_t(i)].value; }
 };

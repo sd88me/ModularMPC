@@ -45,6 +45,7 @@ public:
 		addControl("GATE TIME", 0.5);
 		addControl("PORTAMENTO", 0);
 		addControl("START/STOP", 0, 2);   // a momentary button: 1 while pressed
+		keepControls({"START/STOP"});
 		addLamps({"STEP 1 LED", "STEP 2 LED", "STEP 3 LED", "STEP 4 LED", "STEP 5 LED", "STEP 6 LED", "STEP 7 LED", "STEP 8 LED"});
 	}
 	const char *type() const override { return "182"; }

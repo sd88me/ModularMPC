@@ -37,6 +37,7 @@ public:
 			addControl(n.c[6], 1);
 			addControl(n.c[7], 0);
 			addControl(n.c[8], 0);
+			tuningControls({n.c[3], n.c[5]});
 		}
 	}
 	const char *type() const override { return m_n == 2 ? "112" : "112S"; }

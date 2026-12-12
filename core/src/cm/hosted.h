@@ -28,6 +28,7 @@ public:
 			const int steps = stepped ? int(std::lround(q->maxValue - q->minValue)) + 1 : 0;
 			const float span = q->maxValue - q->minValue;
 			addControl(p.second, stepped ? double(std::lround(q->defaultValue - q->minValue)) : double((q->defaultValue - q->minValue) / span), steps);
+			if (!q->randomizeEnabled) controls.back().random = Control::kKeep; // (the module's author says so)
 			m_params.push_back({p.first, q->minValue, stepped ? 1.f : span});
 		}
 		for (const auto &p : inputs) {
@@ -39,6 +40,7 @@ public:
 			m_out.push_back(p.first);
 		}
 	}
+	std::unique_ptr<Module> tuned(std::initializer_list<const char *> n) { tuningControls(n); return std::unique_ptr<Module>(this); } // (from a new Hosted)
 	const char *type() const override { return m_type; }
 	int oversample() const override { return 1; }
 	void prepare(double fs) override

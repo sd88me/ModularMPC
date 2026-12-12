@@ -32,6 +32,7 @@ public:
 		addControl("FREQUENCY", 0.5);
 		addControl("WIDTH", 0.5);
 		addControl("WIDTH CV", 0.5);
+		tuningControls({"RANGE", "FREQUENCY"});
 	}
 	const char *type() const override { return "921"; }
 	void prepare(double fs) override

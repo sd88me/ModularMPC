@@ -42,6 +42,7 @@ public:
 		addControl("TRANSPOSE", 2, 5); // -2 .. +2 octaves
 		addControl("BEND RANGE", 2, 13); // semitones
 		addControl("REFERENCE", 0, 2);   // where 0 V sits: C2 (this family) or C4 (the open-source Rack modules)
+		keepAllControls();
 	}
 	const char *type() const override { return "MIDI-CV"; }
 	int oversample() const override { return 0; }
@@ -185,6 +186,7 @@ public:
 		for (const char *n : {"CV 2", "GATE 2", "CV 3", "GATE 3", "CV 4", "GATE 4"})
 			addOut(n);
 		addControl("MODE", 1, 2); // MONO, POLY
+		keepAllControls();
 	}
 	const char *type() const override { return "CV EXP"; }
 	int oversample() const override { return 0; }
