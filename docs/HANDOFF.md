@@ -4,10 +4,18 @@ Start here to resume ModularMPC work. SYS-100M's own state and history: [`sys-10
 
 ## Next release (planned 2026-12-12; nothing of it built yet)
 Needs a **plugin rebuild**. Owner's items, then ours:
-1. **Out of beta**: version, README, website, `release.sh` (zip name, INSTALL.txt), release notes.
+1. **Out of beta: 1.0.0** (agreed): version, README, website, `release.sh` (zip name, INSTALL.txt), release notes.
 2. **Modules page and picker: room for more series.** The page shows "All" and four series, and there are now exactly four (SYS-100M, BASICS, 900 Series, 200 SERIES): a fifth would be reachable
-   only under All (`NFAM`, `kFam`). New parameters go last.
-3. **Randomise** (user request): an amount in % and a button that moves the patch's controls by it, with undo (today's undo is cables only).
+   only under All (`NFAM`, `kFam`). Agreed: the left panel gets two tabs, Series and Type, each the full height with Prev / Next when it does not fit, both filters
+   working together; the picker's series chips page the same way. New parameters go last.
+3. **Randomise** (user request; design agreed 2026-12-12). In the Actions menu: Amount (0 to 100 %), a Randomise button, whole rack or the module with the Q-Links, "Include tuning" (off), Undo.
+   How VCV does it (read in the source): Rack's own Randomize (`Module::onRandomize`, `ParamQuantity::randomize`) gives every bounded parameter a new uniform value, a switch any of its positions;
+   no amount; one undo step; a parameter opts out with `randomizeEnabled = false` (Fundamental does so for most CV-amount knobs, push buttons and a few modes). stoermelder STRIP does the same
+   for a row of modules with an include / exclude list and a trigger input. VCV Router's AMNT knob is the model for an amount. No Rack module was found that has both.
+   Ours: a knob or fader gets a uniform value from [now - amount, now + amount] cut to its range, so 100 % is Rack's rule and small amounts wander without drifting to the middle (a blend
+   `now + amount * (random - now)` would pull everything to the centre when pressed often). A switch is drawn again with a probability of `amount`. Never touched: push buttons, the bottom
+   row's LEVEL, MIDI and CV port set-up (MIDI-CV, KEYS, CV EXP, CV OUT), RUN / START. Tuning (FREQ, PITCH, RANGE, TRANSPOSE, STANDARD OSC ... of oscillators, not filters or LFOs) only with the
+   switch on. A pack's module needs its own way to opt a control out (`randomizeEnabled`'s equivalent: `Control` is in an ABI header, fine in this release). Write it ourselves: no code taken.
 4. **Download address** (done on master, `core/src/pack_download.h`): beta 2 and 3 ask for `/modularmpc/`, the site is `/ModularMPC/`, so their downloads fail until people update.
 5. **Polyphonic cables into mono audio inputs**: find every module that hears only voice 1 (a `conform` check), then `readSum` where it is audio.
 6. From the contributor test: say on the Modules page why a pack is refused; Q-Link numbers on light panels; knobs in the module pictures; a slider-cap hook; guide sections on polyphony, own panels, own repo.
