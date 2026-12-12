@@ -2,6 +2,19 @@
 
 Start here to resume ModularMPC work. SYS-100M's own state and history: [`sys-100m/docs/HANDOFF.md`](../sys-100m/docs/HANDOFF.md).
 
+## Next release (planned 2026-12-12; nothing of it built yet)
+Needs a **plugin rebuild**. Owner's items, then ours:
+1. **Out of beta**: version, README, website, `release.sh` (zip name, INSTALL.txt), release notes.
+2. **Modules page and picker: room for more series.** The page shows "All" and four series, and there are now exactly four (SYS-100M, BASICS, 900 Series, 200 SERIES): a fifth would be reachable
+   only under All (`NFAM`, `kFam`). New parameters go last.
+3. **Randomise** (user request): an amount in % and a button that moves the patch's controls by it, with undo (today's undo is cables only).
+4. **Download address** (done on master, `core/src/pack_download.h`): beta 2 and 3 ask for `/modularmpc/`, the site is `/ModularMPC/`, so their downloads fail until people update.
+5. **Polyphonic cables into mono audio inputs**: find every module that hears only voice 1 (a `conform` check), then `readSum` where it is audio.
+6. From the contributor test: say on the Modules page why a pack is refused; Q-Link numbers on light panels; knobs in the module pictures; a slider-cap hook; guide sections on polyphony, own panels, own repo.
+   (Those in the skin tools change the screen stamp: do them in this release, CI then rebuilds the community packs.)
+Done 2026-12-12: the 200 SERIES, first community pack, merged and live; merging a registry change publishes it (`.github/workflows/publish.yml`, `docs/PACKS.md`).
+CABLES: the scroll glitch is confirmed gone on the Gen2 (Live III); Gen1 not checked.
+
 ## The plan: done and still to come (2026-12-09)
 
 ### Done
